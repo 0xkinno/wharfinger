@@ -24,8 +24,12 @@ jobs:
       - name: Tick every 30 minutes for about five and a half hours
         run: |
           if [ -z "$URL" ] || [ -z "$SECRET" ]; then echo "WHARFINGER_URL (repository variable) and WATCH_TICK_SECRET (repository secret) are not set; skipping."; exit 0; fi
+          fails=0
           for i in $(seq 1 11); do
             code=$(curl -sS -m 280 -o out.json -w '%{http_code}' -X POST "$URL/api/watch/tick" -H "authorization: Bearer $SECRET" || echo 000)
             echo "tick $i: HTTP $code at $(date -u +%H:%M:%S)"; head -c 400 out.json; echo
-            [ "$i" -lt 11 ] && sleep 1750
+            if [ "$code" != "200" ]; then fails=$((fails+1)); fi
+            if [ "$i" -lt 11 ]; then sleep 1750; fi
           done
+          echo "failed ticks: $fails of 11"
+          [ "$fails" -le 2 ]
