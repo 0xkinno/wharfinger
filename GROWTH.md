@@ -90,7 +90,7 @@ Progress update on Wharfinger (Mission 08), what changed since the first post:
 
 Provider. Routed asks for the Kotka port queue came back as Hanko (FIHKO) every time, so we registered our own miner, Wharfinger Port Queue (id 7310101). It is active and scored on the node, answers Kotka as FIKTK, covers 11 Finnish ports, and refuses ports it does not know instead of guessing.
 
-Evaluator material. We bought 198 answers from other miners (vessel position and port queue), labelled each against Digitraffic AIS or on place, completeness and consistency, and uploaded the pairs. The node admitted 2 rows. 32 were rejected as near duplicates, which was fair: ships at berth give near-identical answers. Method and provenance are in EVALUATOR.md.
+Evaluator material. We bought 198 answers from other miners (vessel position and port queue), labelled each against Digitraffic AIS or on place, completeness and consistency, and uploaded the pairs. The node admitted 2 rows. 29 were rejected as near duplicates and 4 superseded, which was fair: ships at berth give near-identical answers. Method and provenance are in EVALUATOR.md.
 
 Findings we think are useful to others:
 - In epoch 68 the two top-scored port-queue miners returned every field null to our paid asks, while miners with filled, correct answers scored lower. Evidence and receipts: FRICTION_REPORT.md, item 13.
