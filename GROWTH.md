@@ -94,7 +94,7 @@ Evaluator material. We bought 198 answers from other miners (vessel position and
 
 Findings we think are useful to others:
 - In epoch 68 the two top-scored port-queue miners returned every field null to our paid asks, while miners with filled, correct answers scored lower. Evidence and receipts: FRICTION_REPORT.md, item 13.
-- GitHub throttles scheduled workflows on a quiet repo to a few runs a day, so our watcher now loops inside each run. The voyage (MV Kraftca at Kotka) has been buying answers on its own since Nov 26: 175 paid answers in production.
+- GitHub throttles scheduled workflows on a quiet repo to a few runs a day, so our watcher now loops inside each run. The voyage (MV Kraftca at Kotka) has been buying answers on its own since Nov 26, and the app has made 175 paid Telegraph answers in production in total.
 
 Also done: the settlement gate released a payment on Solana devnet (test token, not USDC) and we read it back from the chain; the app is live in the Anjoman Apps directory (Commerce).
 
