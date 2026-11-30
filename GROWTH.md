@@ -11,6 +11,7 @@ Likes and follower counts are not used as evidence.
 | 2026-11-26 | X, first thread (3 posts) | https://x.com/0xkiddok/status/2125900333683482939 | The problem, how Wharfinger watches a ship, and the recompute check |
 | 2026-11-28 | X, update 2 (settlement gate) | https://x.com/0xkiddok/status/2126629693398913366 | A payment is blocked, held, escalated or released on the evidence; Solana devnet release |
 | 2026-11-26 | Discord `showcase` post (Apps & Agents) | posted by the owner | What works today, links, limits |
+| 2026-11-30 | X, update 3 (provider, evaluator material, live on Anjoman) | https://x.com/0xkiddok/status/2127313831286153612 | The Kotka fix and the labelled evaluator material |
 | 2026-11-28 | GitHub issue 196 (Mission 08) | claim confirmed by the bot, posted by the owner | Scope comment and `/claim`; next `/progress` due within 72 hours, by 2026-12-01 |
 | 2026-11-28 | Anjoman Apps directory | listing live, category Commerce | The app is listed for other builders and judges |
 
@@ -80,6 +81,28 @@ Code: https://github.com/0xkinno/wharfinger
 X thread: https://x.com/0xkiddok/status/2125900333683482939
 
 Limits: everything is testnet, the Solana payment uses a devnet test token (not USDC), hourly rain cannot be bought, and port zones are a draft. Hackathon entry, built with AI assistance.
+```
+
+### 3a-2. Progress update (reply under your own showcase post, 2026-11-30)
+
+```text
+Progress update on Wharfinger (Mission 08), what changed since the first post:
+
+Provider. Routed asks for the Kotka port queue came back as Hanko (FIHKO) every time, so we registered our own miner, Wharfinger Port Queue (id 7310101). It is active and scored on the node, answers Kotka as FIKTK, covers 11 Finnish ports, and refuses ports it does not know instead of guessing.
+
+Evaluator material. We bought 198 answers from other miners (vessel position and port queue), labelled each against Digitraffic AIS or on place, completeness and consistency, and uploaded the pairs. The node admitted 2 rows. 32 were rejected as near duplicates, which was fair: ships at berth give near-identical answers. Method and provenance are in EVALUATOR.md.
+
+Findings we think are useful to others:
+- In epoch 68 the two top-scored port-queue miners returned every field null to our paid asks, while miners with filled, correct answers scored lower. Evidence and receipts: FRICTION_REPORT.md, item 13.
+- GitHub throttles scheduled workflows on a quiet repo to a few runs a day, so our watcher now loops inside each run. The voyage (MV Kraftca at Kotka) has been buying answers on its own since Nov 26: 175 paid answers in production.
+
+Also done: the settlement gate released a payment on Solana devnet (test token, not USDC) and we read it back from the chain; the app is live in the Anjoman Apps directory (Commerce).
+
+X update: https://x.com/0xkiddok/status/2127313831286153612
+Try it: https://wharfinger-kinnoskis-projects.vercel.app/judge
+Code: https://github.com/0xkinno/wharfinger
+
+Still testnet, port zones are a draft, and hourly rain cannot be bought. Hackathon entry, built with AI assistance.
 ```
 
 ### 3b. Reply in the Commercial Use Cases thread
