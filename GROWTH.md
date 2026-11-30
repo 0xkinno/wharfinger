@@ -45,7 +45,7 @@ Wharfinger can now hold a payment. A gate checks the statement recomputes, both 
 https://wharfinger-kinnoskis-projects.vercel.app/settle
 ```
 
-Update 3, about Nov 30, with the demo video if it exists:
+Update 3, about Nov 30, with `social/provider.jpg` (or the demo video if it exists):
 
 ```text
 Wharfinger is now live on Anjoman. Also: Telegraph miners answered the Kotka port queue as Hanko, so I registered a provider that gets it right and labelled 150+ miner answers for evaluators. Hackathon entry for @Telegraphprotoc.
