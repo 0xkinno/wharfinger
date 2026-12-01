@@ -68,8 +68,8 @@ Miner (Track 02): Wharfinger Port Queue, `LIVE_PORT_CONGESTION_GENERAL`, see `MI
 
 ## Before submitting
 
-1. Done: Wharfinger is listed and live in the Anjoman Apps directory (category Commerce, 2026-11-28). Edit the listing when the video
-   exists.
+1. Done: Wharfinger is listed and live in the Anjoman Apps directory (category Commerce, 2026-11-28). The video is now on YouTube: add its link to the listing
+   (Anjoman Apps, My submissions, Edit).
 2. Post in the Discord `showcase` channel with the live link, repository and screenshots.
 3. Reply in the Commercial Use Cases thread with the use case, what is built and what is not (see `GROWTH.md`).
 4. Fill the final form from this file when it opens.
