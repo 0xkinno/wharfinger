@@ -4,7 +4,7 @@ import { PgStore } from "@/lib/pgstore";
 import { tick, type VoyageState } from "@pk/watch/src/index.ts";
 import { missingEnv, notConfigured } from "@/lib/guard";
 export const dynamic = "force-dynamic"; export const maxDuration = 120;
-const DAILY_CEILING_UUSDC = 600_000n; // 0.60 USDC a day on the house key, visible on /judge
+const DAILY_CEILING_UUSDC = 2_000_000n; // 2.00 USDC a day on the house key, visible on /judge
 // Judge door: the house key (labelled, capped) buys the first answers for any MMSI the judge types.
 export async function POST(req: Request) {
   { const m = missingEnv(["DATABASE_URL","HOUSE_PRIVATE_KEY"]); if (m.length) return notConfigured(m); }
