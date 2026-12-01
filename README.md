@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://wharfinger-kinnoskis-projects.vercel.app">Live app</a> ·
+  <a href="https://youtu.be/gsbLN-knHGU">Demo film (2:50)</a> ·
   <a href="https://wharfinger-kinnoskis-projects.vercel.app/judge">60 second judge path</a> ·
   <a href="TUTORIAL.md">20 line tutorial</a> ·
   <a href="PLATFORM_PROBE.md">What the network got wrong</a>
@@ -91,6 +92,10 @@ the node's signal time, and the epoch that bills it.
 
 The weather rule is the clearest example of "code decides". Hourly rain cannot be bought, so an hour is excepted for weather only
 with an SOF stop line **and** two operators reporting at least 1 mm for the day; otherwise it goes to REVIEW (`THESIS.md`).
+
+## Watch it
+
+A 2:50 film walks the whole build end to end: the live app, the wallet connection, a live judge-desk purchase with receipts, the laytime bar, the browser recompute and the tamper failure, the settlement gate with its Solana devnet payment, and the Tencent Hunyuan decision memos. [Watch on YouTube](https://youtu.be/gsbLN-knHGU).
 
 ## Before money moves
 

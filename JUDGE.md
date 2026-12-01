@@ -2,6 +2,10 @@
 
 How to run, check, inspect, break and reproduce Wharfinger. Live app: https://wharfinger-kinnoskis-projects.vercel.app
 
+## Watch first
+
+A 2:50 film of the whole flow: https://youtu.be/gsbLN-knHGU
+
 ## In 60 seconds
 
 1. Open `/judge`. Choose a ship that is in port now and press **Buy two answers**. The house key buys on Telegraph testnet; you see

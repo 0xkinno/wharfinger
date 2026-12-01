@@ -36,7 +36,7 @@ New since the first table: settlement gate and `/settle`, two real screening rec
 read back from the chain, production secrets and database, house escrow funded, issue 196 read.
 
 Still open: finish of the unattended voyage, six week replay, red team rounds, evaluator and miner entries, chart-derived port
-limits, Pay.sh rail, video, posts.
+limits, Pay.sh rail. Done since: the demo film (https://youtu.be/gsbLN-knHGU).
 
 Also 2026-11-28: the app is listed and live in the Anjoman Apps directory (category Commerce).
 

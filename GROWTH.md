@@ -10,6 +10,7 @@ Likes and follower counts are not used as evidence.
 |---|---|---|---|
 | 2026-11-26 | X, first thread (3 posts) | https://x.com/0xkiddok/status/2125900333683482939 | The problem, how Wharfinger watches a ship, and the recompute check |
 | 2026-11-28 | X, update 2 (settlement gate) | https://x.com/0xkiddok/status/2126629693398913366 | A payment is blocked, held, escalated or released on the evidence; Solana devnet release |
+| 2026-12-01 | YouTube demo film (2:50) | https://youtu.be/gsbLN-knHGU | The whole build end to end, with voice-over |
 | 2026-11-26 | Discord `showcase` post (Apps & Agents) | posted by the owner | What works today, links, limits |
 | 2026-11-30 | X, update 3 (provider, evaluator material, live on Anjoman) | https://x.com/0xkiddok/status/2127313831286153612 | The Kotka fix and the labelled evaluator material |
 | 2026-11-28 | GitHub issue 196 (Mission 08) | claim confirmed by the bot, posted by the owner | Scope comment and `/claim`; next `/progress` due within 72 hours, by 2026-12-01 |

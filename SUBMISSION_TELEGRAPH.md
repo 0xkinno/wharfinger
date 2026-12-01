@@ -16,7 +16,7 @@ submit at least two hours early). Everything below is checked against the reposi
 | Repository | https://github.com/0xkinno/wharfinger (MIT) |
 | GitHub username (starred the bounties repo) | 0xkinno |
 | Network | Telegraph testnet (Sepolia). Nothing here is mainnet. |
-| Demo video | to be added after recording (kept in `reference/video/`, not in the repository) |
+| Demo video | https://youtu.be/gsbLN-knHGU (2:50, voice-over 2:40) |
 | Run it | `pnpm install && pnpm verify examples/statement.sample.json`; hosted path `/judge` |
 
 ## Short public summary
