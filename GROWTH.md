@@ -13,6 +13,7 @@ Likes and follower counts are not used as evidence.
 | 2026-11-26 | Discord `showcase` post (Apps & Agents) | posted by the owner | What works today, links, limits |
 | 2026-11-30 | X, update 3 (provider, evaluator material, live on Anjoman) | https://x.com/0xkiddok/status/2127313831286153612 | The Kotka fix and the labelled evaluator material |
 | 2026-11-28 | GitHub issue 196 (Mission 08) | claim confirmed by the bot, posted by the owner | Scope comment and `/claim`; next `/progress` due within 72 hours, by 2026-12-01 |
+| 2026-12-01 | `/settle` decision memos by Tencent Hunyuan | live in the app | Rules decide, Hunyuan explains; checked for the same decision and no invented numbers |
 | 2026-11-28 | Anjoman Apps directory | listing live, category Commerce | The app is listed for other builders and judges |
 
 The thread, as posted:

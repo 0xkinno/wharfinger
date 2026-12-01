@@ -1,0 +1,120 @@
+{
+ "model": "tencent/hy4",
+ "provider": "Tencent (pinned through OpenRouter)",
+ "generatedAt": "2026-12-01T10:29:01.646Z",
+ "rule": "The rules decide; the memo is rejected unless it states the same decision and invents no number.",
+ "memos": [
+  {
+   "label": "Tampered statement: one minute added",
+   "decision": "BLOCK",
+   "text": "We write to confirm BLOCK. The rules made this decision final. The statement hash was required to be the keccak256 of the canonical body, and that check failed. Every interval also had to recompute, but the first mismatch was at interval 6, covering 29929005-29929366. The invoice amount is $4,500.00, the payee is Nordic Bulk Owners Oy, and nothing is released now. Sanctions screening found no sanctions match, bought from Telegraph miner 731002, receipt 0x4560e30d0d62.",
+   "usage": {
+    "prompt_tokens": 296,
+    "completion_tokens": 121,
+    "total_tokens": 417,
+    "cost": 0.0002747425,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0002747425,
+     "upstream_inference_prompt_cost": 0.000123432,
+     "upstream_inference_completions_cost": 0.0001513105
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  {
+   "label": "Owner has not countersigned",
+   "decision": "HOLD",
+   "text": "HOLD. We are releasing nothing now on the $4,500.00 invoice to Nordic Bulk Owners Oy because the owner has not agreed or disputed the statement. The sanctions screening found no sanctions match, bought from Telegraph miner 731002, receipt 0x4560e30d0d62. The required checks therefore failed on the owner’s agreement or dispute of the statement, and the fixed rules make this decision final.",
+   "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 91,
+    "total_tokens": 345,
+    "cost": 0.0002197135,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0002197135,
+     "upstream_inference_prompt_cost": 0.000105918,
+     "upstream_inference_completions_cost": 0.0001137955
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  {
+   "label": "Payee matches a sanctions list",
+   "decision": "ESCALATE",
+   "text": "We have ESCALATE. The payee, Rosoboronexport, matched a sanctions list entry bought from Telegraph miner 731002, receipt 0x997ededd66a6. Under the fixed rules, a person must clear or reject it, so the decision is final. The failed check was sanctions screening, because the payee matched a sanctions list entry. We release nothing now on the $4,500.00 invoice.",
+   "usage": {
+    "prompt_tokens": 276,
+    "completion_tokens": 92,
+    "total_tokens": 368,
+    "cost": 0.000230138,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.000230138,
+     "upstream_inference_prompt_cost": 0.000115092,
+     "upstream_inference_completions_cost": 0.000115046
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  {
+   "label": "Everything checks",
+   "decision": "RELEASE",
+   "text": "RELEASE. We state the decision as final because the statement recomputes, both keys match the mandate, the payee was screened clear, and the amount is within authority. The sanctions screening had no sanctions match, bought from Telegraph miner 731002, receipt 0x4560e30d0d62. We release $4,500.00 now to Nordic Bulk Owners Oy for the invoice amount of $4,500.00. Settlement was sent on Solana devnet as a test token, not USDC, and read back from the chain.",
+   "usage": {
+    "prompt_tokens": 294,
+    "completion_tokens": 118,
+    "total_tokens": 412,
+    "cost": 0.000270157,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.000270157,
+     "upstream_inference_prompt_cost": 0.000122598,
+     "upstream_inference_completions_cost": 0.000147559
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  }
+ ]
+}
