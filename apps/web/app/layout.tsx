@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
       <Providers><Nav /><main id="main" className="wrap pt-8 pb-24">{children}</main></Providers>
       <footer className="wrap pb-12 text-sm text-muted flex flex-wrap gap-x-6 gap-y-2 border-t border-hair pt-6">
-        <span>Telegraph testnet only. Mira is a fictional analyst; the ships, positions and receipts are real.</span>
+        <span>Telegraph testnet only. Mira is the example analyst; the ships, positions and receipts are real.</span>
         <Link href="/trace" className="underline">Trace</Link><Link href="/judge" className="underline">For judges</Link><a className="underline" href="https://github.com/0xkinno/wharfinger">Source</a>
         <span>Hackathon entry; the prize incentive applies.</span>
       </footer>

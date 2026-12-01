@@ -195,7 +195,7 @@ The app works without secrets by serving committed real fixtures. `DEPLOY.md` li
 
 ## Disclosures
 
-Built with substantial AI assistance (`DISCLOSURES.md`). Hackathon entry; the prize incentive applies. Mira Kallio is a fictional
+Built with substantial AI assistance (`DISCLOSURES.md`). Hackathon entry; the prize incentive applies. Mira Kallio is the example
 analyst; the charter terms and Statement of Facts in the sample are illustrative; receipts and signals are real testnet answers.
 Industry figures come from vendors that sell demurrage software.
 

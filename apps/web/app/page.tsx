@@ -21,7 +21,7 @@ export default async function Home() {
           <h1 className="text-[44px] sm:text-[64px]">Every disputed hour, with a receipt.</h1>
           <p className="mt-5 text-lg text-muted max-w-[34em]">Wharfinger watches a ship in port and buys the facts on Telegraph while they are still true, so your laytime statement settles instead of arguing.</p>
           <div className="mt-7 flex flex-wrap gap-3"><Link className="btn" href="/judge">Open a live voyage</Link><a className="btn ghost" href="#settles">How a receipt settles an hour</a><Tour /></div>
-          <p className="mt-5 text-xs text-muted">Telegraph testnet. Mira is a fictional analyst; the ships and the weather are real.</p>
+          <p className="mt-5 text-xs text-muted">Telegraph testnet. Mira is the example analyst; the ships and the weather are real.</p>
         </div>
         <div><HarbourScene /></div>
       </section>
