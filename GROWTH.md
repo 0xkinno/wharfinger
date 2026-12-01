@@ -106,6 +106,27 @@ Code: https://github.com/0xkinno/wharfinger
 Still testnet, port zones are a draft, and hourly rain cannot be bought. Hackathon entry, built with AI assistance.
 ```
 
+### 3a-3. Update with the Hunyuan memos and the film (reply under your own showcase post, 2026-12-01)
+
+```text
+Update: the settlement gate now has decision memos written by Tencent Hunyuan (tencent/hy4 through OpenRouter, pinned to Tencent as the provider). The rules decide every verdict. Hunyuan only explains it in plain words, and a memo is kept only if it states the same decision and invents no number.
+
+Four cases on /settle: tampered statement (BLOCK), no countersignature (HOLD), sanctions match (ESCALATE), and a clean case (RELEASE, paid on Solana devnet and read back from the chain).
+
+Also: the 2:50 demo film is done, and the judge door's daily ceiling is now $2.00 so more of you can try live buys.
+
+Try it: https://wharfinger-kinnoskis-projects.vercel.app/settle
+Code: https://github.com/0xkinno/wharfinger
+
+Limits: testnet, a devnet test token (not USDC), and the memos were generated offline for these four fixed cases, not on every visit. Hackathon entry, built with AI assistance.
+```
+
+Reply to the organisers:
+
+```text
+@Ahmed Ali we added a Tencent Hunyuan layer to Wharfinger's settlement gate (rules decide, the model explains, and the memo is rejected if it changes the verdict or invents a number). It is a small version of the Enterprise Decision Assurance idea, built on real Telegraph sanctions receipts. Could you look at /settle and tell us what is missing or unclear before the deadline? https://wharfinger-kinnoskis-projects.vercel.app/settle
+```
+
 ### 3b. Reply in the Commercial Use Cases thread
 
 ```text
