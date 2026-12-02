@@ -38,3 +38,4 @@ create index if not exists watch_screenings_payee on watch_screenings (payee_id,
 create table if not exists watch_payments (id serial primary key, payee_id integer not null references watch_payees(id), reference text not null unique, description text, amount_uusdc bigint not null, due_on date, created_at timestamptz not null default now());
 drop trigger if exists watch_screenings_append_only on watch_screenings;
 create trigger watch_screenings_append_only before update or delete on watch_screenings for each row execute function refuse_change();
+create table if not exists desk_runs (id bigserial primary key, at timestamptz not null default now(), payee text, decision text, cost_uusdc bigint not null default 0, model_cost_usd numeric not null default 0);
