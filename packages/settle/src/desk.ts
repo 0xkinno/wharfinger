@@ -27,7 +27,7 @@ export function decide(f: Fields | null, screening: PayeeStatus | "NOT_RUN"): Ve
   else if (screening === "UNKNOWN" || screening === "NOT_RUN") hits.push({ d: "HOLD", why: "no usable sanctions answer, and a missing answer is never a pass" });
   if (f.bank_change) hits.push({ d: "HOLD", why: "the email changes the bank details: confirm by phone on the number already on file before paying" });
   if (f.amount !== null && (f.currency ?? "USD") === "USD" && f.amount > SINGLE_APPROVER_LIMIT_USD) hits.push({ d: "ESCALATE", why: `the amount is above the single approver limit of $${SINGLE_APPROVER_LIMIT_USD.toLocaleString("en-US")}` });
-  if (f.amount === null) hits.push({ d: "HOLD", why: "the email states no amount" });
+  if (f.amount === null) hits.push({ d: "HOLD", why: "no amount was stated" });
   if (!hits.length) return { decision: "RELEASE", reasons: [`${f.payee} screened clear and nothing else in the email needs a person (the settlement gate still checks the statement and keys)`] };
   const top = hits.reduce((a, b) => (RANK[b.d] > RANK[a.d] ? b : a)).d;
   return { decision: top, reasons: hits.sort((a, b) => RANK[b.d] - RANK[a.d]).map((h) => h.why) };

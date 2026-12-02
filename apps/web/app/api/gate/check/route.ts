@@ -16,7 +16,7 @@ async function handler(req: NextRequest): Promise<NextResponse<any>> {
   if (payee.length < 3) return NextResponse.json({ error: "give ?payee=<legal name>" }, { status: 400 });
   const amount = Number(u.searchParams.get("amount")); const bank_change = u.searchParams.get("bank_change") === "true";
   const s = await screenName(payee);
-  const v = decide({ payee, amount: Number.isFinite(amount) && amount > 0 ? amount : null, currency: "USD", reference: null, bank_change, pressure: false }, s.status);
+  const v = decide({ payee, amount: Number.isFinite(amount) && amount > 0 ? amount : 0, currency: "USD", reference: null, bank_change, pressure: false }, s.status);
   await q("insert into gate_sales (payee, decision, cost_uusdc) values ($1,$2,$3)", [payee, v.decision, s.cost]);
   return NextResponse.json({ payee, decision: v.decision, reasons: v.reasons, screening: { status: s.status, miner: s.first.miner, receipt: s.first.receipt, matches: s.first.matches, second: s.secondRaw }, note: "Name screening can match the wrong entity. This is evidence for a person, not a payment instruction." });
 }
