@@ -168,3 +168,21 @@ Proof: https://wharfinger-kinnoskis-projects.vercel.app (try /judge and /settle)
 | none yet | | | |
 
 `TUTORIAL.md` and `examples/buy-a-fact.ts` (9 lines) are in the repository. Another developer reproducing them is the evidence that counts here.
+
+## Dec 2 update: payer-side loop (post after the final submission)
+
+Tweet (reply under the submission thread):
+
+Added since the film: the payer side of Wharfinger.
+- Payee watch: suppliers re-screened on Telegraph, payments held when one turns up on a list
+- Decision desk: Tencent Hunyuan reads a supplier email, fixed rules decide
+- Paid gate: the check sold for $0.05 over x402 on Monad testnet
+wharfinger-kinnoskis-projects.vercel.app/gate
+
+GitHub /progress comment:
+
+Update: payee watch (/payees), decision desk (/desk) and a paid release check on Monad testnet over x402 (/gate, three paid sales with transactions). Miners disagree on loose name matches; the second-miner rule holds those for a person instead of blocking (FRICTION_REPORT item 14). 128 tests pass, axe and smoke pass on all pages.
+
+Discord (Apps & Agents thread):
+
+Shipped since the video: a payee watch, a decision desk where Hunyuan reads supplier emails but fixed rules decide, and the release check sold to other agents for $0.05 on Monad testnet over x402. Every verdict carries Telegraph receipts. Live: https://wharfinger-kinnoskis-projects.vercel.app/gate
