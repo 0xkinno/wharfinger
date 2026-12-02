@@ -4,6 +4,7 @@ import { voyageClient } from "@/lib/clients";
 import { tick, type VoyageState } from "@pk/watch/src/index.ts";
 import type { VoyageRow } from "@/lib/voyages";
 import { missingEnv, notConfigured } from "@/lib/guard";
+import { scanAll, lastScanAt } from "@/lib/payees";
 export const dynamic = "force-dynamic"; export const maxDuration = 300;
 
 export async function POST(req: Request) {
@@ -21,5 +22,7 @@ export async function POST(req: Request) {
       signalCreatedAt: async (h) => (await client.signal(h)).json?.signal?.created_at ?? null, available: async () => BigInt((await client.ledger()).json?.available ?? 0) });
     results.push({ voyage: v.id, skipped: out.skipped ?? null, held: out.held ?? null, purchases: out.purchases, spentUusdc: out.spentUusdc.toString(), facts: out.facts.map((f) => ({ kind: f.kind, status: f.corroboration?.status })) });
   }
-  return Response.json({ at: new Date().toISOString(), voyages: results });
+  // the payee watch rides on the same schedule: re-screen the list when the last screening is older than six hours
+  let payees: any = null; try { const last = await lastScanAt(); if (!last || Date.now() - Date.parse(last) > 6 * 3_600_000) payees = await scanAll(); } catch (e: any) { payees = { error: String(e.message).slice(0, 120) }; }
+  return Response.json({ at: new Date().toISOString(), voyages: results, payees });
 }
