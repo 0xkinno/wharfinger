@@ -175,7 +175,7 @@ Tweet (reply under the submission thread):
 
 Added since the film, the payer side of Wharfinger:
 - Payee watch: suppliers re-screened on Telegraph, payments held on a list hit
-- Decision desk: Tencent Hunyuan reads the email, rules decide
+- Decision desk: Hunyuan reads the email, rules decide
 - Paid gate: the check sold for $0.05 over x402 on Monad testnet
 wharfinger-kinnoskis-projects.vercel.app/gate
 
