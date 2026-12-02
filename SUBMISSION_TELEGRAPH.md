@@ -26,6 +26,8 @@ Code classifies every hour of the stay as counting, excepted or review; the anal
 from the stored receipts and signals, in a browser or offline. Wrong, stale and empty miner answers are refused and re-bought, and
 operators that relay one public feed are labelled as one upstream.
 
+Three more surfaces use the same Telegraph rail for the people who pay: a payee watch (`/payees`) that re-screens suppliers on a schedule and holds payments when one turns up on a list; a decision desk (`/desk`) where Tencent Hunyuan reads a supplier email and fixed rules decide block, escalate, hold or release; and a paid gate (`/gate`) that sells the release check to other agents for $0.05 in USDC on Monad testnet over x402, with a ledger of revenue, Telegraph cost and margin.
+
 ## Evidence to point at
 
 | Claim | Where |
@@ -54,7 +56,9 @@ Showcase permission: yes. Built with substantial AI assistance (`DISCLOSURES.md`
 
 ## Honest status
 
-Done since the first draft: settlement gate (`/settle`, `packages/settle`) with two real screening receipts; a released payment on Solana devnet read back from the chain; an unattended production voyage (MV Kraftca) started and ticking; the Mission 08 issue body read and mapped.
+Done since the first draft: payee watch, decision desk and a paid gate on Monad testnet (three real sales with transactions on `/gate`); settlement gate (`/settle`, `packages/settle`) with two real screening receipts; a released payment on Solana devnet read back from the chain; an unattended production voyage (MV Kraftca) started and ticking; the Mission 08 issue body read and mapped.
+
+Known behaviour: sanctions miners match names loosely. Miner 6204 flags "Baltic Port Services Oy" because of an unrelated list entry; the second miner (5433) disagrees, so the status is MATCH_UNCONFIRMED and the payment goes to a person with both receipts. A single miner never blocks and never clears a payee on its own.
 
 Not done: the unattended voyage finishing at sailing, six week replay, Pay.sh, red team rounds, evaluator and miner
 entries, H2 gallery check, BIMCO text, chart-derived port limits, `executeWithdraw` sweep (requested, waits

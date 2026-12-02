@@ -23,3 +23,7 @@ from `SANCTIONS_SCREENING_MATCH`, a recomputable statement as the trade file, an
 releases a payment on that evidence. The issue asks for one failure case (stale AIS reading, ambiguous vessel, inconsistent port
 data), a cost per useful outcome, and never to claim a paper trade as real profit. Wharfinger records its failures on `/evidence`,
 shows cost per answer and per stay, and makes no profit claim. Not covered: `CORPORATE_REGISTRY_LOOKUP` and `DOCUMENT_AUTHENTICITY`.
+
+## Payer-side loop (added 2026-12-02)
+
+The payee watch, decision desk and paid gate extend the Commodities fit from the shipowner to the party who pays: suppliers are screened on Telegraph before money moves, a model reads the email but never decides, and the same check is sold to other agents over x402. Each answer carries a receipt.

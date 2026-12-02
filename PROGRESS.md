@@ -40,6 +40,14 @@ limits, Pay.sh rail. Done since: the demo film (https://youtu.be/gsbLN-knHGU).
 
 Also 2026-11-28: the app is listed and live in the Anjoman Apps directory (category Commerce).
 
+## Update 2026-12-02 (128 tests)
+
+- Payee watch (`packages/settle/src/payees.ts`, `/payees`): CLEAR, MATCH_CONFIRMED, MATCH_UNCONFIRMED, UNKNOWN; second-opinion miners in order 5433, 731002, 4860; clear screenings expire after 24 hours; the voyage tick re-screens when the last scan is over six hours old.
+- Decision desk (`packages/settle/src/desk.ts`, `/desk`): strict field parsing, BLOCK over ESCALATE over HOLD over RELEASE, over $50,000 escalates, a bank change holds. Hunyuan reads and explains; memos are rejected unless they state the same decision and invent no number.
+- Paid gate (`/gate`, `/api/gate/check`): x402 on Monad testnet (eip155:10143), hosted facilitator, $0.05 per check, about $0.01 Telegraph cost. Three paid sales with transactions recorded.
+- Finding: miner 6204 flags clean names that share generic words with a list entry (Baltic Port Services, Iceland Shipping Agency). The second miner refuses them, so they stay unconfirmed. See FRICTION_REPORT item 14.
+- Nav fits at 1280px; smoke and axe now cover the three new pages.
+
 ## Honest gaps found by building
 
 - Position corroboration is across operators that share one upstream feed (`ONE_UPSTREAM`), and the one other source was stale.

@@ -12,7 +12,9 @@ A 2:50 film of the whole flow: https://youtu.be/gsbLN-knHGU
    miner, receipt, signal link and which operators agreed. If the first answer is stale or for the wrong place it is refused and
    re-bought.
 2. Open `/statement/iceland-fiktk-preloaded` for a statement built from real answers, with PDF, XLSX and JSON.
-3. Press **Tamper one minute** on `/judge`: a recompute in the browser fails at that line.
+3. Open `/desk`, press **Run the desk** on an example: Hunyuan reads the email, Telegraph screens the payee live, the rules decide.
+   `/payees` shows the watch list and which payments are held; `/gate` is the Monad ledger of paid checks.
+4. Press **Tamper one minute** on `/judge`: a recompute in the browser fails at that line.
 
 ## In 3 minutes
 
@@ -37,6 +39,13 @@ A 2:50 film of the whole flow: https://youtu.be/gsbLN-knHGU
 | Inspect it | `/voyage/<id>`, `/evidence`, `/trace`, `SDK_SURFACE.md` |
 | Break it | `/judge` failure buttons: wrong place, stale, operators disagree, obedient model, budget drain, tamper |
 | Reproduce it | `README.md` "Run it", `TUTORIAL.md` |
+
+## The payee loop
+
+- `/payees`: five suppliers, each screened on Telegraph with a second miner confirming any match. Confirmed match: payments blocked. One miner only: held for evidence. A clear answer older than 24 hours no longer lets a payment through.
+- `/desk`: the email only becomes fields; the rules look at the fields and the screening, so a hostile email cannot change the verdict.
+- `/gate`: any agent can buy the check over x402 on Monad testnet. `pnpm exec tsx scripts/monad-buyer.ts "Name"` makes a real sale; the ledger links each transaction.
+- Loose name matching is real: Iceland Shipping Agency and Baltic Port Services are flagged by one miner and refused by the second. They show as unconfirmed, held for a person, not blocked.
 
 ## What not to expect
 
