@@ -39,3 +39,5 @@ create table if not exists watch_payments (id serial primary key, payee_id integ
 drop trigger if exists watch_screenings_append_only on watch_screenings;
 create trigger watch_screenings_append_only before update or delete on watch_screenings for each row execute function refuse_change();
 create table if not exists desk_runs (id bigserial primary key, at timestamptz not null default now(), payee text, decision text, cost_uusdc bigint not null default 0, model_cost_usd numeric not null default 0);
+
+create table if not exists gate_sales (id bigserial primary key, at timestamptz not null default now(), payer text, payee text, decision text, price_uusdc bigint not null default 50000, cost_uusdc bigint not null default 0, tx text, network text not null default 'eip155:10143');

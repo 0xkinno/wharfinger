@@ -22,6 +22,9 @@
     "@neondatabase/serverless": "^1.2.1",
     "@solana/spl-token": "^0.4.15",
     "@solana/web3.js": "^1.99.0",
+    "@x402/core": "^2.33.0",
+    "@x402/evm": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
     "postgres": "^4.1.1",
     "viem": "^2.21.0"
   },
