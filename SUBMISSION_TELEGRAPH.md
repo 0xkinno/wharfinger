@@ -1,6 +1,6 @@
 # Submission pack: Telegraph Hackathon Season II
 
-Pre-filled answers for the final form, which the organisers say opens near the end of the hackathon (deadline 2026-12-01 23:59 UTC;
+Pre-filled answers for the final form, which the organisers say opens near the end of the hackathon (deadline extended by the organisers to 2026-12-03 23:59 UTC;
 submit at least two hours early). Everything below is checked against the repository.
 
 ## Project details
