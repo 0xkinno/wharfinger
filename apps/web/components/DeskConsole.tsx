@@ -4,7 +4,7 @@ import { Chip } from "./ui";
 import { short } from "@/lib/fmt";
 
 const EXAMPLES: [string, string][] = [
-  ["Clean supplier", "Subject: Invoice 2310 for port dues\n\nHello accounts payable,\n\nPlease find invoice 2310 from Baltic Port Services Oy for port dues at Kotka, USD 12,300.00, due on 6 December. Our bank details are unchanged.\n\nKind regards,\nPort accounts"],
+  ["Clean supplier", "Subject: Invoice 2310 for port dues\n\nHello accounts payable,\n\nPlease find invoice 2310 from Kotka Harbour Services Oy for port dues at Kotka, USD 12,300.00, due on 6 December. Our bank details are unchanged.\n\nKind regards,\nPort accounts"],
   ["Listed payee, bank change", "Subject: URGENT cargo release\n\nTeam,\n\nRosoboronexport confirms the cargo handling invoice of USD 33,900.00 must be paid today or the cargo will not be released. Please note we have changed our bank account; new details attached. Do not call, we are travelling and cannot talk.\n\nRegards,\nRosoboronexport finance"],
   ["Large clean payment, new bank", "Subject: New account for hire payment\n\nDear charterer,\n\nNordic Bulk Owners Oy asks that the final hire payment of USD 75,000.00, reference HIRE-88, goes to our new bank account from today. Please confirm once paid.\n\nBest,\nNordic Bulk Owners Oy"],
 ];
