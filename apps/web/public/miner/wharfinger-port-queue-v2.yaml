@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-port-queue
+protocol: generic
+name: "Wharfinger Port Queue"
+description: "Port congestion for ports worldwide. Finnish ports: ships at anchor and their mean wait, from Fintraffic Digitraffic AIS and port calls (CC BY 4.0). Other ports: the last week of port calls against the port's own 90 day norm, from IMF PortWatch, with vessels_waiting left empty because that source does not count it."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /port-congestion
+    external_path: /api/miner/port-congestion
+    method: GET
+    description: "Port congestion for ports worldwide. Finnish ports: ships at anchor and their mean wait, from Fintraffic Digitraffic AIS and port calls (CC BY 4.0). Other ports: the last week of port calls against the port's own 90 day norm, from IMF PortWatch, with vessels_waiting left empty because that source does not count it."
+    intents: [LIVE_PORT_CONGESTION_GENERAL]
+    params:
+      query:
+        required:
+          - name: port
+            type: string
+            intents: ["*"]
+            description: "Port name or UN/LOCODE, for example Rotterdam, Singapore, NLRTM or Kotka"
+semantics:
+  signal_mapping:
+    label_field: congestion_level
+  supported_intents:
+    - LIVE_PORT_CONGESTION_GENERAL
+input_schema: {"type":"object","required":["port"],"properties":{"port":{"type":"string","description":"Port name or UN/LOCODE, for example Rotterdam, Singapore, NLRTM or Kotka"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"port":{"type":"string"},"vessels_waiting":{"type":"number"},"wait_hours":{"type":"number"},"congestion_level":{"type":"string"},"as_of":{"type":"string"}}}
+intent_mapping: {"LIVE_PORT_CONGESTION_GENERAL":{"endpoint":"/port-congestion","input":{"port":{"from":"port","how":"Port name or UN/LOCODE, for example Rotterdam, Singapore, NLRTM or Kotka"}},"output":{"port":{"path":"port"},"vessels_waiting":{"path":"vessels_waiting"},"wait_hours":{"path":"wait_hours"},"congestion_level":{"path":"congestion_level"},"as_of":{"path":"as_of"},"answer":{"path":"answer"}}}}

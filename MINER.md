@@ -1,36 +1,44 @@
-# Wharfinger Port Queue (Telegraph miner)
+# Wharfinger miners (Telegraph providers)
 
-A keyless provider for `LIVE_PORT_CONGESTION_GENERAL`, built because routed asks for Kotka were answered for Hanko (`FIHKO`) every
-time (`PLATFORM_PROBE.md`, F24). It runs inside the same deployment as the app.
+Wharfinger runs two kinds of Telegraph provider from the same deployment as the app: the port miner it started with, and a suite of 36
+single-capability services added in Season II Part 2. All are keyless and read a public source at the moment they are asked.
+
+## The suite
 
 | | |
 |---|---|
-| Miner id and slug | `7310101`, `wharfinger-port-queue` |
-| Intent | `LIVE_PORT_CONGESTION_GENERAL` (judgment class, 15 miners serve it) |
-| Endpoint | `GET https://wharfinger-kinnoskis-projects.vercel.app/api/miner/port-congestion?port=<name or LOCODE>` |
-| Descriptor | `apps/web/public/miner/wharfinger-port-queue.yaml`, served at `/miner/wharfinger-port-queue.yaml` |
-| Descriptor SHA-256 | `0xbf5aeddae01947595317c797ba5b56e0d44e1325ad45a7d36b1b8fafecf382c3` |
-| Auth | none |
-| Ports | Kotka-Hamina `FIKTK`, Helsinki `FIHEL`, Turku `FITKU`, plus (added 2026-11-26) Rauma `FIRAU`, Pori `FIPOR`, Uusikaupunki `FIUKI`, Naantali `FINLI`, Hanko `FIHKO`, Kokkola `FIKOK`, Oulu `FIOUL`, Kemi `FIKEM`; anything else is `404 port_not_covered` |
+| Try them | https://wharfinger-kinnoskis-projects.vercel.app/miners |
+| Endpoint | `GET /api/m/<capability>?<parameters>` |
+| Descriptors | `apps/web/public/miner/p2/`, one YAML per service, with SHA-256 hashes in `manifest.json` |
+| Code | `packages/miners/src/` |
+| Live check | `pnpm exec tsx scripts/miners-check.ts` calls every capability against its source |
+| Registration | `node scripts/miners-register.mjs` (`--dry` first), recorded in `registrations.json` |
 
-## What it answers
-`port`, `vessels_waiting`, `wait_hours`, `congestion_level`, `as_of` (the intent's response fields) plus `vessels_at_berth`, `method` and
-`sources`. A ship counts as waiting when its AIS status is "at anchor" within the port's anchorage radius. Its wait is the time since
-the planned arrival on a port call with no recorded arrival. When nothing is waiting it says 0, and `wait_known_for` says how many
-waiting ships had a matching port call. Data: Fintraffic Digitraffic AIS and port calls, CC BY 4.0.
+Each service answers one capability no other service in the suite answers. A service with several intents (FX quoted per US dollar, for
+example) is still one service. An input the source cannot answer returns `found: false` with the reason. A source failure returns 502.
+Web probes go only to public addresses.
+
+## The port miner
+
+| | |
+|---|---|
+| Slug and registration id | `wharfinger-port-queue`, `6202` |
+| Intent | `LIVE_PORT_CONGESTION_GENERAL` |
+| Endpoint | `GET /api/miner/port-congestion?port=<name or LOCODE>` |
+| Registered descriptor | `/miner/wharfinger-port-queue.yaml`, hash `0xbf5aeddae01947595317c797ba5b56e0d44e1325ad45a7d36b1b8fafecf382c3` (never edited) |
+| Updated descriptor | `/miner/wharfinger-port-queue-v2.yaml`, used by `updateMiner` |
+
+Finnish ports get a real anchorage queue from Fintraffic Digitraffic AIS and port calls (CC BY 4.0). Every other port gets its last week of
+port calls against its own 90 day norm from IMF PortWatch. PortWatch does not count ships at anchor, so `vessels_waiting` and
+`wait_hours` are empty there. The reading comes from a snapshot built by `scripts/portwatch-snapshot.py` (2,071 ports, read from the PortWatch files on the Humanitarian Data Exchange), and `as_of` states how old it is.
+
+## What went wrong the first time
+The port miner was disqualified on Telegraph testnet. It was asked, failed two retry probes and was left permanently disqualified. It
+served Finnish ports only and answered 404 for everything else. A 404 scores zero but does not by itself disqualify, so the first failures
+were most likely it being unreachable or returning 502; the logs from that time are gone. Now it covers ports worldwide, and it falls back
+to the snapshot when the live Finnish feed fails.
 
 ## Limits, stated
-The anchorage radius and port centres are a labelled draft, not chart anchorage limits. Other miners for this intent also read
-Digitraffic, so this is a competing implementation on the same public source, not an independent one. Thresholds for the congestion
-level are in `packages/truth/src/portqueue.ts` and tested in `tests/portqueue.test.ts`.
-
-## Registering (Anjoman, Miners page)
-1. YAML URL: the descriptor URL above. 2. YAML hash: the SHA-256 above (it must equal `sha256sum` of the served file). 3. Untick
-"Requires API key". 4. Validate endpoints. 5. Register miner (adds to your USDC bond, about $1 for the first intent; the Faucet covers it).
-Registration is on-chain and cannot be edited, so change the YAML only by registering an update and recomputing the hash.
-
-## The registered descriptor is frozen on purpose
-The node checks the served YAML against the hash that was registered, so `wharfinger-port-queue.yaml` must not change. Its text still lists
-the first three ports and says other ports are refused. The endpoint now answers eight more ports; the descriptor is out of date by that
-much. Refreshing it later means an `updateMiner` transaction from the registering wallet with the new URL and hash (the bond does not
-change); do that only if routing shows the longer list is worth it.
+The anchorage radius and port centres are a labelled draft, not chart anchorage limits. Other miners read some of the same public sources,
+so these are competing implementations, not independent ones. Screening covers the US OFAC SDN list only. Road times are free flow,
+without live traffic.

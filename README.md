@@ -119,6 +119,12 @@ money; a rail does, and the gate then checks what the chain recorded. The releas
 pnpm install && pnpm verify examples/statement.sample.json   # offline, no keys
 ```
 
+## The miners
+
+Wharfinger also supplies the network. 36 single-capability providers (markets, chains, security, weather, records), each reading a public
+keyless source when asked, can be tried at [/miners](https://wharfinger-kinnoskis-projects.vercel.app/miners). Details, limits and the
+disqualification of the first port miner are in [`MINER.md`](MINER.md).
+
 ## Why Telegraph
 
 | Telegraph feature | What Wharfinger does with it | Where |

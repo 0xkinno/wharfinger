@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CAPS, answer, nameScore, NoData, domainOf } from "../packages/miners/src/index.ts";
+import { findPort, portAnswer, trafficLevel } from "../packages/miners/src/ports.ts";
 import { isPublicIp } from "../packages/miners/src/security.ts";
 
 describe("provider suite", () => {
@@ -16,6 +17,11 @@ describe("provider suite", () => {
     const base = { ...CAPS[0] };
     expect((await answer({ ...base, run: async () => { throw new NoData("nothing"); } }, {})).body.found).toBe(false);
     expect((await answer({ ...base, run: async () => { throw new Error("source answered 500"); } }, {})).status).toBe(502);
+  });
+  it("finds ports worldwide and never invents a queue outside Finland", async () => {
+    expect(findPort("Port of Rotterdam")?.[1]).toBe("Rotterdam"); expect(findPort("SGSIN")?.[1]).toBe("Singapore");
+    const r = await portAnswer("Rotterdam"); expect(r.vessels_waiting).toBeNull(); expect(r.port_calls_7d).toBeGreaterThan(0);
+    expect((await portAnswer("Atlantis Harbour")).found).toBe(false); expect(trafficLevel(1.5)).toBe("severe");
   });
   it("refuses to probe private addresses", () => {
     for (const ip of ["127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254", "::1"]) expect(isPublicIp(ip), ip).toBe(false);

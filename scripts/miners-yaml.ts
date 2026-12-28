@@ -75,14 +75,14 @@ for (const c of CAPS.filter((x) => !only.length || only.includes(x.slug))) {
 }
 writeFileSync(`${dir}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
 
-if (only.length) return console.log(`rewrote ${only.join(", ")}`);
+if (only.length && !only.includes("port-queue")) return console.log(`rewrote ${only.join(", ")}`);
 
 // The first miner keeps its slug and registration id; its updated YAML is served from a new path so the registered file never changes.
 const portParams = [{ name: "port", desc: "Port name or UN/LOCODE, for example Rotterdam, Singapore, NLRTM or Kotka", required: true }];
 const port = yaml({ slug: "wharfinger-port-queue", name: "Wharfinger Port Queue",
   about: "Port congestion for ports worldwide. Finnish ports: ships at anchor and their mean wait, from Fintraffic Digitraffic AIS and port calls (CC BY 4.0). Other ports: the last week of port calls against the port's own 90 day norm, from IMF PortWatch, with vessels_waiting left empty because that source does not count it.",
   path: "/port-congestion", external: "/api/miner/port-congestion", intents: ["LIVE_PORT_CONGESTION_GENERAL"], params: portParams, label: "congestion_level" })
-  + await contract("/port-congestion", ["LIVE_PORT_CONGESTION_GENERAL"], portParams, { port: "FIKTK", vessels_waiting: 0, wait_hours: 0, congestion_level: "low", as_of: "2026-12-28T00:00:00Z" });
+  + await contract("/port-congestion", ["LIVE_PORT_CONGESTION_GENERAL"], portParams, { answer: "", port: "FIKTK", vessels_waiting: 0, wait_hours: 0, congestion_level: "low", as_of: "2026-12-28T00:00:00Z" });
 writeFileSync("apps/web/public/miner/wharfinger-port-queue-v2.yaml", port);
 console.log(`${manifest.length} miner YAMLs in ${dir}; port miner v2 hash 0x${createHash("sha256").update(port).digest("hex")}`);
 }
