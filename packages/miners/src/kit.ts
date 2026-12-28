@@ -38,7 +38,12 @@ export async function geocode(q: string): Promise<{ lat: number; lon: number; na
   const j = await http(`https://geocoding-api.open-meteo.com/v1/search?count=10&name=${encodeURIComponent(place)}`, { ttl: 86_400_000 });
   const rs: any[] = j.results ?? [];
   if (!rs.length) { // streets and landmarks: OpenStreetMap
-    const n = await http(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`, { ttl: 86_400_000 });
+    const plain = q.replace(/\b(north|south|east|west)(bound)?\b\s*(near|of)?/gi, " ").replace(/\s+/g, " ").trim();
+    let n: any[] = [];
+    for (const t of [...new Set([q, plain, plain.split(",").slice(1).join(",").trim()])].filter(Boolean)) {
+      n = await http(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(t)}`, { ttl: 86_400_000 });
+      if (n[0]) break;
+    }
     if (!n[0]) throw new NoData(`no place found for ${q}`);
     return { lat: Number(n[0].lat), lon: Number(n[0].lon), name: String(n[0].display_name).split(",").slice(0, 3).join(",") };
   }

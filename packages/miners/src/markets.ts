@@ -10,6 +10,17 @@ const perUsd = async (cur: string) => {
 };
 const COUNTRY: Record<string, string> = { "united states": "USA", usa: "USA", us: "USA", america: "USA", "united kingdom": "GBR", uk: "GBR", britain: "GBR", germany: "DEU", france: "FRA", italy: "ITA", spain: "ESP", japan: "JPN", china: "CHN", india: "IND", brazil: "BRA", canada: "CAN", australia: "AUS", nigeria: "NGA", "south africa": "ZAF", sweden: "SWE", norway: "NOR", finland: "FIN", denmark: "DNK", netherlands: "NLD", switzerland: "CHE", mexico: "MEX", turkey: "TUR", turkiye: "TUR", "south korea": "KOR", korea: "KOR", russia: "RUS", poland: "POL", ireland: "IRL", portugal: "PRT", greece: "GRC", austria: "AUT", belgium: "BEL", argentina: "ARG", chile: "CHL", colombia: "COL", egypt: "EGY", kenya: "KEN", ghana: "GHA", indonesia: "IDN", singapore: "SGP", "saudi arabia": "SAU", "new zealand": "NZL", israel: "ISR", vietnam: "VNM", thailand: "THA", malaysia: "MYS", philippines: "PHL", pakistan: "PAK", ukraine: "UKR" };
 
+const INDICATORS: [RegExp, string, string][] = [
+  [/unemploy|jobless/, "SL.UEM.TOTL.ZS", "unemployment rate (% of total labour force)"],
+  [/per capita/, "NY.GDP.PCAP.KD.ZG", "real GDP per capita growth (annual %)"],
+  [/gdp growth|growth of (real )?gdp|real gdp/, "NY.GDP.MKTP.KD.ZG", "real GDP growth (annual %)"],
+  [/saving/, "NY.GDS.TOTL.ZS", "gross domestic savings (% of GDP)"],
+  [/\btrade\b/, "NE.TRD.GNFS.ZS", "total trade (% of GDP)"],
+  [/export/, "NE.EXP.GNFS.ZS", "exports of goods and services (% of GDP)"],
+  [/import/, "NE.IMP.GNFS.ZS", "imports of goods and services (% of GDP)"],
+  [/inflation|cpi|consumer price/, "FP.CPI.TOTL.ZG", "consumer price inflation (annual %)"],
+  [/investment|capital formation/, "NE.GDI.TOTL.ZS", "gross capital formation (% of GDP)"],
+];
 export const MARKETS: Cap[] = [
   { slug: "crypto-spot", intents: ["CRYPTO_PRICE_USD"], title: "Crypto Spot Price", about: "Current US dollar spot price of a crypto asset from Coinbase, with Coinpaprika as fallback.",
     params: [{ name: "symbol", desc: "Asset symbol, e.g. BTC", required: true }], label: "price_usd", sample: { symbol: "BTC" }, source: "api.coinbase.com, api.coinpaprika.com",
@@ -30,16 +41,19 @@ export const MARKETS: Cap[] = [
       const r = j.refRates.find((x: any) => x.type === want);
       const target = want === "EFFR" && /target|upper|lower/.test(q);
       return { rate: want, rate_pct: target ? (q.includes("lower") ? r.targetRateFrom : r.targetRateTo) : r.percentRate, target_range: r.targetRateTo != null ? [r.targetRateFrom, r.targetRateTo] : undefined, effective_date: r.effectiveDate }; } },
-  { slug: "unemployment", intents: ["MACRO_ECONOMIC_INDICATOR_GENERAL"], title: "World Bank Unemployment", about: "Unemployment rate, percent of the labour force, from World Bank indicator SL.UEM.TOTL.ZS.",
-    params: [{ name: "country", desc: "Country name or ISO code", required: true }, { name: "indicator", desc: "unemployment rate" }, { name: "year", desc: "Year; latest when absent", type: "integer" }],
+  { slug: "unemployment", intents: ["MACRO_ECONOMIC_INDICATOR_GENERAL"], title: "World Bank Macro Indicators", about: "Unemployment, GDP growth, per capita growth, trade, savings, investment or inflation for a country and year, from World Bank indicators.",
+    params: [{ name: "country", desc: "Country name or ISO code", required: true }, { name: "indicator", desc: "Indicator name, e.g. unemployment rate, real GDP growth, total trade, inflation" }, { name: "year", desc: "Year; latest when absent", type: "integer" }],
     label: "rate_pct", sample: { country: "Finland", indicator: "unemployment rate" }, source: "api.worldbank.org",
     async run(a) { const raw = need(a, "country"); let c = COUNTRY[raw.toLowerCase().replace(/^the /, "")] ?? (/^[A-Za-z]{2,3}$/.test(raw) ? raw.toUpperCase() : "");
       if (!c) { const all = await http("https://api.worldbank.org/v2/country?format=json&per_page=400", { ttl: 86_400_000 }); c = all[1].find((x: any) => x.name.toLowerCase().includes(raw.toLowerCase()))?.id; }
       if (!c) throw new NoData(`unknown country ${raw}`);
       const yr = Number(a.year) || 0;
-      const j = await http(`https://api.worldbank.org/v2/country/${c}/indicator/SL.UEM.TOTL.ZS?format=json&per_page=80${yr ? `&date=${yr}` : ""}`, { ttl: 86_400_000 });
+      const asked = (a.indicator ?? "unemployment rate").toLowerCase(); const hit = INDICATORS.find(([re]) => re.test(asked));
+      if (!hit) throw new NoData(`this provider does not publish the indicator ${a.indicator}`);
+      const [, code, label] = hit;
+      const j = await http(`https://api.worldbank.org/v2/country/${c}/indicator/${code}?format=json&per_page=80${yr ? `&date=${yr}` : ""}`, { ttl: 86_400_000 });
       const row = (j[1] ?? []).find((x: any) => x.value != null); if (!row) throw new NoData(`no figure for ${c}${yr ? ` in ${yr}` : ""}`);
-      return { answer: `The unemployment rate in ${row.country.value} (${row.countryiso3code}) in ${row.date} was ${row.value}% of the total labour force (World Bank indicator SL.UEM.TOTL.ZS).`, indicator: "SL.UEM.TOTL.ZS", country: row.countryiso3code, country_name: row.country.value, year: Number(row.date), rate_pct: row.value }; } },
+      return { answer: `The ${label.replace(/ \(.*/, "")} in ${row.country.value} (${row.countryiso3code}) in ${row.date} was ${round(row.value, 3)}%: ${label}, World Bank indicator ${code}.`, indicator: code, country: row.countryiso3code, country_name: row.country.value, year: Number(row.date), rate_pct: row.value }; } },
   { slug: "asset-fundamentals", intents: ["FINANCIAL_DATA_GENERAL"], title: "Crypto Asset Market Data", about: "Market capitalisation, 24 hour volume and supply for a crypto asset.",
     params: [{ name: "asset", desc: "Asset symbol or name, e.g. BTC", required: true }], label: "market_cap_usd", sample: { asset: "BTC" }, source: "api.coinpaprika.com",
     async run(a) { const q = need(a, "asset").toLowerCase(); const list = await http("https://api.coinpaprika.com/v1/tickers", { ttl: 300_000 });
@@ -49,7 +63,8 @@ export const MARKETS: Cap[] = [
   { slug: "defi-tvl", intents: ["TVL_LOOKUP_GENERAL"], title: "DeFi TVL", about: "Total value locked for a DeFi protocol or a chain, from DefiLlama.",
     params: [{ name: "protocol", desc: "Protocol or chain name, e.g. aave or ethereum", required: true }], label: "tvl_usd", sample: { protocol: "aave" }, source: "api.llama.fi",
     async run(a) { let q = need(a, "protocol").toLowerCase().replace(/\s+(protocol|chain|tvl)$/g, "").trim();
-      const on = q.match(/^(.+?)\s+on\s+(.+)$/); if (on) q = on[1]; const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+      const on = q.match(/^(.+?)\s+on\s+(.+)$/); if (on) q = on[1];
+      q = ({ eigenlayer: "eigencloud" } as Record<string, string>)[q] ?? q; const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
       const say = (name: string, tvl: number, where?: string, part?: number) => ({ answer: `${name} has ${usd(tvl)} in total value locked according to DefiLlama${where && part != null ? `, of which ${usd(part)} is on ${where}` : ""}.`, protocol_or_chain: name, tvl_usd: tvl, chain_tvl_usd: part ?? null, as_of: now() });
       const chains = await http("https://api.llama.fi/v2/chains", { ttl: 600_000 }); const ch = !on && (chains as any[]).find((c) => c.name.toLowerCase() === q);
       if (ch) return say(ch.name, ch.tvl);
@@ -77,16 +92,23 @@ export const MARKETS: Cap[] = [
       const p = (j.pairs ?? []).filter((x: any) => x.chainId === ch).sort((x: any, y: any) => (y.liquidity?.usd ?? 0) - (x.liquidity?.usd ?? 0))[0];
       if (!p) throw new NoData(`no pool found for ${pool} on ${ch}`);
       return { pool: `${p.baseToken.symbol}/${p.quoteToken.symbol}`, pool_address: p.pairAddress, chain: ch, dex: p.dexId, liquidity_usd: p.liquidity?.usd, as_of: now() }; } },
-  { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "ETH to USDC Best Route", about: "Best Uniswap v3 quote for selling exactly 1 ETH for USDC on Ethereum, quoted on chain across every fee tier.",
-    params: [{ name: "pair", desc: "ETH/USDC", required: true }], label: "amount_out", sample: { pair: "ETH/USDC" }, source: "Uniswap v3 QuoterV2 via public RPC",
-    async run(a) { if (a.pair && !/^\s*w?eth\s*(\/|-|to)\s*usdc\s*$/i.test(a.pair)) throw new NoData(`this provider routes ETH to USDC only, not ${a.pair}`);
+  { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "Uniswap Best Route", about: "Best Uniswap v3 quote for selling exactly one unit of a token for another on Ethereum, quoted on chain across every fee tier. ETH to USDC is the default.",
+    params: [{ name: "pair", desc: "Sell/buy pair, e.g. ETH/USDC", required: true }], label: "amount_out", sample: { pair: "ETH/USDC" }, source: "Uniswap v3 QuoterV2 via public RPC",
+    async run(a) { const pair = (a.pair ?? "ETH/USDC").toUpperCase(); const [sell, buy] = pair.split(/\s*(?:\/|-|\bTO\b)\s*/).map((x) => x.trim());
+      const ALIAS: Record<string, string> = { ETH: "WETH", BTC: "WBTC", USD: "USDC" };
+      const find = async (sym: string) => { const list = await http("https://tokens.uniswap.org", { ttl: 86_400_000 });
+        const t = (list.tokens as any[]).find((x) => x.chainId === 1 && x.symbol.toUpperCase() === (ALIAS[sym] ?? sym));
+        if (!t) throw new NoData(`${sym} is not a token this provider can route on Ethereum`); return t; };
+      if (!sell || !buy) throw new NoData(`not a pair: ${a.pair}`);
+      const [from, to] = [await find(sell), await find(buy)]; if (from.address === to.address) throw new NoData("both sides of the pair are the same token");
       const pad = (h: string) => h.replace(/^0x/, "").padStart(64, "0"); let best = 0n, fee = 0;
       for (const f of [100, 500, 3000, 10000]) {
-        const data = "0xc6a5026a" + pad("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2") + pad("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48") + pad((10n ** 18n).toString(16)) + pad(f.toString(16)) + pad("0");
+        const data = "0xc6a5026a" + pad(from.address) + pad(to.address) + pad((10n ** BigInt(from.decimals)).toString(16)) + pad(f.toString(16)) + pad("0");
         try { const r = await rpc("ethereum", "eth_call", [{ to: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", data }, "latest"]); const out = BigInt(r.slice(0, 66)); if (out > best) { best = out; fee = f; } } catch { /* a tier with no pool reverts */ }
       }
-      if (!best) throw new NoData("no quote available");
-      return { pair: a.pair ?? "ETH/USDC", amount_out: Number(best), amount_out_usdc: Number(best) / 1e6, route: `Uniswap v3 ${fee / 10000}% pool`, as_of: now() }; } },
+      if (!best) throw new NoData(`no direct Uniswap v3 pool for ${sell} to ${buy}`);
+      const whole = Number(best) / 10 ** to.decimals;
+      return { answer: `Selling exactly 1 ${sell} returns ${whole} ${buy} on the best route, the Uniswap v3 ${fee / 10000}% pool.`, pair: `${sell}/${buy}`, amount_out: Number(best), amount_out_whole: whole, route: `Uniswap v3 ${fee / 10000}% pool`, as_of: now() }; } },
   { slug: "btc-hashprice", intents: ["MINING_HASHPRICE_VERIFY_GENERAL"], title: "Bitcoin Hashprice", about: "Bitcoin hashprice at a block height, in satoshis per PH/s per day, from block difficulty, subsidy and fees.",
     params: [{ name: "block_height", desc: "Bitcoin block height", type: "integer", required: true }], label: "hashprice_sats_per_ph_day", sample: { block_height: "870000" }, source: "mempool.space",
     async run(a) { const h = Number(need(a, "block_height").match(/\d+/)?.[0]);

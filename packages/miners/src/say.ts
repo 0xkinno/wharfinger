@@ -8,7 +8,6 @@ export const SAY: Record<string, (b: B) => string> = {
   "policy-rates": (b) => `The ${b.rate} rate is ${b.rate_pct}% as published for ${b.effective_date}.`,
   "asset-fundamentals": (b) => `${b.asset} has a market capitalisation of ${usd(b.market_cap_usd)} and 24 hour volume of ${usd(b.volume_24h_usd)}.`,
   "dex-liquidity": (b) => `The ${b.pool} pool on ${b.chain} (${b.dex}) holds ${usd(b.liquidity_usd)} of liquidity.`,
-  "swap-quote": (b) => `Selling exactly 1 ETH returns ${b.amount_out_usdc} USDC on the best route, the ${b.route}.`,
   "btc-hashprice": (b) => `At Bitcoin block ${b.block_height} the hashprice was ${b.hashprice_sats_per_ph_day} sats per PH/s per day.`,
   "gas-oracle": (b) => `Gas on ${b.chain} is ${b.gas_price_gwei} gwei, so a plain transfer costs about $${Number(b.transfer_fee_usd).toPrecision(3)}.`,
   "tx-inspector": (b) => (b.status === "not_found" ? `Transaction ${b.tx_hash} was not found on ${b.chain}.` : `Transaction ${b.tx_hash} on ${b.chain} is ${b.status}${b.block_number ? ` in block ${b.block_number}` : ""}, from ${b.from} to ${b.to}, value ${b.value_eth} in the native coin.`),
