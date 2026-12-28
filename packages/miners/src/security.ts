@@ -83,14 +83,18 @@ export const SECURITY: Cap[] = [
       const listed = feed.split("\n").some((l) => l && (l === url || l === url + "/" || domainOf(l) === host && !/(github|google|sites|forms|drive|dropbox)\./.test(host)));
       if (listed) signals.push("listed on the OpenPhish live feed");
       if (/^xn--|\.xn--/.test(host)) signals.push("internationalised look-alike host name");
+      const brand = host.match(/(paypal|whatsapp|instagram|facebook|quickbooks|microsoft|office365|apple|icloud|amazon|netflix|google|metamask|coinbase|binance|linkedin|dropbox|docusign)/)?.[1];
+      const official = brand && new RegExp(`(^|\\.)${brand}\\.(com|net|co\\.uk|io)$`).test(host);
+      const bait = brand && !official && /(login|log-in|verify|secure|account|update|payment|wallet|support|signin|reminder|confirm|blogspot|weebly|github\.io|web-)/.test(host);
+      if (bait) signals.push(`impersonates ${brand}: the brand name sits on a domain it does not own, with sign-in or payment wording`);
       if (net.isIP(host)) signals.push("raw IP address instead of a domain");
       if (/@/.test(url.split("/")[2] ?? "")) signals.push("credentials embedded before the host");
       if (url.startsWith("http://")) signals.push("not encrypted");
       let live: any = null; try { live = await probe(url); } catch (e: any) { signals.push(`could not be fetched: ${String(e.message).slice(0, 80)}`); }
       const cert: any = url.startsWith("https") && live ? await certificate(host) : null; if (cert && !cert.certificate_valid) signals.push(`invalid certificate: ${cert.reason}`);
       if (live && domainOf(live.final_url) !== host) signals.push(`redirects to another host: ${domainOf(live.final_url)}`);
-      const safe = !listed && !signals.some((s) => /certificate|credentials|raw IP|could not/.test(s));
-      return { answer: safe ? `${url} looks safe: it is not on the OpenPhish live phishing feed and no certificate or address problem was found.` : `${url} is not safe to trust: ${signals.join("; ")}.`, url, safe, verdict: safe ? "Safe" : listed ? "Malicious" : "Suspicious", summary: signals.length ? signals.join("; ") : "no warning signs: not on the phishing feed, certificate valid", detections: listed ? 1 : 0, findings: signals, status: live?.status, final_url: live?.final_url, checked_at: now() }; } },
+      const safe = !listed && !bait && !signals.some((s) => /certificate|credentials|raw IP|could not/.test(s));
+      return { answer: safe ? `${url} looks safe: it is not on the OpenPhish live phishing feed and no certificate or address problem was found.` : `${listed || bait ? `${url} is malicious, a likely phishing link` : `${url} is not safe to trust`}: ${signals.join("; ")}. Do not enter credentials there.`, url, safe, verdict: safe ? "Safe" : listed || bait ? "Malicious" : "Suspicious", summary: signals.length ? signals.join("; ") : "no warning signs: not on the phishing feed, certificate valid", detections: listed ? 1 : 0, findings: signals, status: live?.status, final_url: live?.final_url, checked_at: now() }; } },
   { slug: "header-audit", intents: ["SECURITY_REVIEW_GENERAL"], title: "Web Security Header Review", about: "Reviews a site's transport security and browser protection headers from one live request.",
     params: [{ name: "target", desc: "Host or URL to review", required: true }], label: "vulnerability_count", sample: { target: "github.com" }, source: "live request, TLS handshake",
     async run(a) { const t = need(a, "target").match(/[a-z0-9.-]+\.[a-z]{2,}[^\s]*/i)?.[0]; if (!t) throw new NoData("this provider reviews live web hosts; give a host name or URL");

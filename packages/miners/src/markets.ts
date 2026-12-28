@@ -61,13 +61,16 @@ export const MARKETS: Cap[] = [
       if (!t) throw new NoData(`no market data for ${a.asset}; this provider covers crypto assets`);
       const u = t.quotes.USD; return { asset: t.symbol, market_cap_usd: u.market_cap, volume_24h_usd: u.volume_24h, metrics: `${t.name}, market rank ${t.rank}, price ${u.price} USD, 24h change ${u.percent_change_24h}%, total supply ${t.total_supply}, max supply ${t.max_supply}`, as_of: t.last_updated }; } },
   { slug: "defi-tvl", intents: ["TVL_LOOKUP_GENERAL"], title: "DeFi TVL", about: "Total value locked for a DeFi protocol or a chain, from DefiLlama.",
-    params: [{ name: "protocol", desc: "Protocol or chain name, e.g. aave or ethereum", required: true }], label: "tvl_usd", sample: { protocol: "aave" }, source: "api.llama.fi",
+    params: [{ name: "protocol", desc: "Protocol or chain name, e.g. aave or ethereum", required: true }, { name: "chain", desc: "Only this chain's share, e.g. Ethereum" }, { name: "date", desc: "Past day, YYYY-MM-DD; default now" }], label: "tvl_usd", sample: { protocol: "aave" }, source: "api.llama.fi",
     async run(a) { let q = need(a, "protocol").toLowerCase().replace(/\s+(protocol|chain|tvl)$/g, "").trim();
       const on = q.match(/^(.+?)\s+on\s+(.+)$/); if (on) q = on[1];
       q = ({ eigenlayer: "eigencloud" } as Record<string, string>)[q] ?? q; const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-      const say = (name: string, tvl: number, where?: string, part?: number) => ({ answer: `${name} has ${usd(tvl)} in total value locked according to DefiLlama${where && part != null ? `, of which ${usd(part)} is on ${where}` : ""}.`, protocol_or_chain: name, tvl_usd: tvl, chain_tvl_usd: part ?? null, as_of: now() });
+      const short = (n: number) => (n >= 1e9 ? `$${round(n / 1e9, 2)} billion` : n >= 1e6 ? `$${round(n / 1e6, 2)} million` : usd(n));
+      const say = (name: string, tvl: number, where?: string, part?: number, extra = "", day?: string) => ({ answer: `${name} ${day ? "had" : "has"} a total value locked (TVL) of about ${short(tvl)} (${usd(tvl)}) ${day ? `on ${day}` : `as of ${now().slice(0, 10)}`}, according to DefiLlama${where && part != null ? `, of which ${short(part)} is on ${where}` : ""}.${extra}`, protocol_or_chain: name, tvl_usd: tvl, chain_tvl_usd: part ?? null, as_of: day ?? now() });
+      const day = a.date?.match(/\d{4}-\d{2}-\d{2}/)?.[0]; const past = day && day < now().slice(0, 10) ? Date.parse(`${day}T00:00:00Z`) / 1000 : 0;
+      const at = (series: any[], key: string) => { const row = [...series].reverse().find((x) => Number(x.date) <= past + 86_399); if (!row) throw new NoData(`no TVL recorded for ${a.protocol} on ${day}`); return Number(row[key]); };
       const chains = await http("https://api.llama.fi/v2/chains", { ttl: 600_000 }); const ch = !on && (chains as any[]).find((c) => c.name.toLowerCase() === q);
-      if (ch) return say(ch.name, ch.tvl);
+      if (ch) return past ? say(ch.name, at(await http(`https://api.llama.fi/v2/historicalChainTvl/${encodeURIComponent(ch.name)}`, { ttl: 3_600_000 }), "tvl"), undefined, undefined, "", day) : say(ch.name, ch.tvl);
       const all = (await http("https://api.llama.fi/protocols", { ttl: 900_000 })) as any[];
       const fam = all.filter((p) => p.slug === q || p.name.toLowerCase() === q || (p.parentProtocol ?? "").toLowerCase() === `parent#${q.replace(/\s+/g, "-")}`);
       const list = fam.length ? fam : all.filter((p) => p.name.toLowerCase().startsWith(q));
@@ -75,7 +78,10 @@ export const MARKETS: Cap[] = [
       const name = fam.length > 1 ? q.replace(/\b\w/g, (c) => c.toUpperCase()) : list[0].name; const total = list.reduce((s, p) => s + (p.tvl ?? 0), 0);
       const want = on?.[2] ?? a.chain?.toLowerCase(); let where: string | undefined, part: number | undefined;
       if (want) for (const p of list) for (const [k, v] of Object.entries(p.chainTvls ?? {})) if (k.toLowerCase() === want) { where = k; part = (part ?? 0) + (v as number); }
-      return say(name, total, where, part); } },
+      if (past) { let sum = 0, seen = 0; for (const p of list.slice(0, 8)) try { sum += at((await http(`https://api.llama.fi/protocol/${p.slug}`, { ttl: 3_600_000 })).tvl ?? [], "totalLiquidityUSD"); seen++; } catch (e) { if (!(e instanceof NoData)) throw e; } if (!seen) throw new NoData(`no TVL recorded for ${a.protocol} on ${day}`); return say(name, sum, undefined, undefined, "", day); }
+      const per: Record<string, number> = {}; for (const p of list) for (const [k, v] of Object.entries(p.chainTvls ?? {})) if (!/-|^(borrowed|staking|pool2|vesting|offers|treasury)$/i.test(k)) per[k] = (per[k] ?? 0) + (v as number);
+      const top = Object.entries(per).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k} ${short(v)}`);
+      return say(name, total, where, part, !where && top.length ? ` Largest chains: ${top.join(", ")}.` : ""); } },
   { slug: "defi-yields", intents: ["CRYPTO_YIELD_RATE_GENERAL"], title: "DeFi Supply Yields", about: "Current supply APY of a lending or yield pool, from DefiLlama.",
     params: [{ name: "project", desc: "Protocol, e.g. aave-v3", required: true }, { name: "symbol", desc: "Asset, e.g. USDC", required: true }, { name: "chain", desc: "Chain, e.g. Ethereum" }],
     label: "supply_apy", sample: { project: "aave-v3", symbol: "USDC", chain: "Ethereum" }, source: "yields.llama.fi",
@@ -92,23 +98,37 @@ export const MARKETS: Cap[] = [
       const p = (j.pairs ?? []).filter((x: any) => x.chainId === ch).sort((x: any, y: any) => (y.liquidity?.usd ?? 0) - (x.liquidity?.usd ?? 0))[0];
       if (!p) throw new NoData(`no pool found for ${pool} on ${ch}`);
       return { pool: `${p.baseToken.symbol}/${p.quoteToken.symbol}`, pool_address: p.pairAddress, chain: ch, dex: p.dexId, liquidity_usd: p.liquidity?.usd, as_of: now() }; } },
-  { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "Uniswap Best Route", about: "Best Uniswap v3 quote for selling exactly one unit of a token for another on Ethereum, quoted on chain across every fee tier. ETH to USDC is the default.",
-    params: [{ name: "pair", desc: "Sell/buy pair, e.g. ETH/USDC", required: true }], label: "amount_out", sample: { pair: "ETH/USDC" }, source: "Uniswap v3 QuoterV2 via public RPC",
+  { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "Uniswap Best Route", about: "Best quote for selling an amount of one token for another: Uniswap v3 on Ethereum, direct or through WETH, quoted on chain across every fee tier, and Jupiter for Solana pairs. ETH to USDC is the default.",
+    params: [{ name: "pair", desc: "Sell/buy pair, e.g. ETH/USDC", required: true }, { name: "amount", desc: "How much of the first token to sell, default 1" }, { name: "chain", desc: "ethereum (default) or solana" }], label: "amount_out", sample: { pair: "ETH/USDC" }, source: "Uniswap v3 QuoterV2 via public RPC",
     async run(a) { const pair = (a.pair ?? "ETH/USDC").toUpperCase(); const [sell, buy] = pair.split(/\s*(?:\/|-|\bTO\b)\s*/).map((x) => x.trim());
-      const ALIAS: Record<string, string> = { ETH: "WETH", BTC: "WBTC", USD: "USDC" };
-      const find = async (sym: string) => { const list = await http("https://tokens.uniswap.org", { ttl: 86_400_000 });
-        const t = (list.tokens as any[]).find((x) => x.chainId === 1 && x.symbol.toUpperCase() === (ALIAS[sym] ?? sym));
-        if (!t) throw new NoData(`${sym} is not a token this provider can route on Ethereum`); return t; };
       if (!sell || !buy) throw new NoData(`not a pair: ${a.pair}`);
-      const [from, to] = [await find(sell), await find(buy)]; if (from.address === to.address) throw new NoData("both sides of the pair are the same token");
-      const pad = (h: string) => h.replace(/^0x/, "").padStart(64, "0"); let best = 0n, fee = 0;
-      for (const f of [100, 500, 3000, 10000]) {
-        const data = "0xc6a5026a" + pad(from.address) + pad(to.address) + pad((10n ** BigInt(from.decimals)).toString(16)) + pad(f.toString(16)) + pad("0");
-        try { const r = await rpc("ethereum", "eth_call", [{ to: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", data }, "latest"]); const out = BigInt(r.slice(0, 66)); if (out > best) { best = out; fee = f; } } catch { /* a tier with no pool reverts */ }
+      const n = Number(String(a.amount ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/)?.[0]) || 1;
+      const units = (dec: number) => BigInt(Math.round(n * 1e6)) * 10n ** BigInt(dec) / 1_000_000n;
+      const done = (out: number, raw: number, route: string, chain: string) => ({ answer: `Selling ${n} ${sell} returns about ${round(out, 6)} ${buy} on the best route found, ${route} (${chain}), an effective price of ${round(out / n, 6)} ${buy} per ${sell}, quoted ${now().slice(0, 16)}Z.`, pair: `${sell}/${buy}`, amount_in: n, amount_out: raw, amount_out_whole: out, price: out / n, route, chain, as_of: now() });
+      const SOL: Record<string, [string, number]> = { SOL: ["So11111111111111111111111111111111111111112", 9], USDC: ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", 6], USD: ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", 6], USDT: ["Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", 6] };
+      if ((sell === "SOL" || buy === "SOL" || /solana/i.test(a.chain ?? "")) && SOL[sell] && SOL[buy]) {
+        const j = await http(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${SOL[sell][0]}&outputMint=${SOL[buy][0]}&amount=${units(SOL[sell][1])}`, { ttl: 30_000 });
+        const hops = [...new Set((j.routePlan ?? []).map((r: any) => r.swapInfo?.label).filter(Boolean))].join(" and ");
+        return done(Number(j.outAmount) / 10 ** SOL[buy][1], Number(j.outAmount), `Jupiter via ${hops || "the deepest pools"}`, "Solana"); }
+      const ALIAS: Record<string, string> = { ETH: "WETH", BTC: "WBTC", USD: "USDC" };
+      const list = (await http("https://tokens.uniswap.org", { ttl: 86_400_000 })).tokens as any[];
+      const find = (sym: string) => { const t = list.find((x) => x.chainId === 1 && x.symbol.toUpperCase() === (ALIAS[sym] ?? sym)); if (!t) throw new NoData(`${sym} is not a token this provider can route on Ethereum`); return t; };
+      const [from, to, weth] = [find(sell), find(buy), find("WETH")]; if (from.address === to.address) throw new NoData("both sides of the pair are the same token");
+      const pad = (h: string) => h.replace(/^0x/, "").padStart(64, "0");
+      const hop = async (x: any, y: any, amount: bigint) => { let best = 0n, fee = 0;
+        for (const f of [100, 500, 3000, 10000]) {
+          const data = "0xc6a5026a" + pad(x.address) + pad(y.address) + pad(amount.toString(16)) + pad(f.toString(16)) + pad("0");
+          try { const r = await rpc("ethereum", "eth_call", [{ to: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", data }, "latest"]); const out = BigInt(r.slice(0, 66)); if (out > best) { best = out; fee = f; } } catch { /* a tier with no pool reverts */ }
+        }
+        return { best, fee }; };
+      const direct = await hop(from, to, units(from.decimals));
+      let out = direct.best, route = `the Uniswap v3 ${direct.fee / 10000}% pool`;
+      if (from.address !== weth.address && to.address !== weth.address) {
+        const first = await hop(from, weth, units(from.decimals));
+        if (first.best) { const second = await hop(weth, to, first.best); if (second.best > out) { out = second.best; route = `Uniswap v3 through WETH (${first.fee / 10000}% then ${second.fee / 10000}%)`; } }
       }
-      if (!best) throw new NoData(`no direct Uniswap v3 pool for ${sell} to ${buy}`);
-      const whole = Number(best) / 10 ** to.decimals;
-      return { answer: `Selling exactly 1 ${sell} returns ${whole} ${buy} on the best route, the Uniswap v3 ${fee / 10000}% pool.`, pair: `${sell}/${buy}`, amount_out: Number(best), amount_out_whole: whole, route: `Uniswap v3 ${fee / 10000}% pool`, as_of: now() }; } },
+      if (!out) throw new NoData(`no Uniswap v3 route for ${sell} to ${buy}`);
+      return done(Number(out) / 10 ** to.decimals, Number(out), route, "Ethereum"); } },
   { slug: "btc-hashprice", intents: ["MINING_HASHPRICE_VERIFY_GENERAL"], title: "Bitcoin Hashprice", about: "Bitcoin hashprice at a block height, in satoshis per PH/s per day, from block difficulty, subsidy and fees.",
     params: [{ name: "block_height", desc: "Bitcoin block height", type: "integer", required: true }], label: "hashprice_sats_per_ph_day", sample: { block_height: "870000" }, source: "mempool.space",
     async run(a) { const h = Number(need(a, "block_height").match(/\d+/)?.[0]);

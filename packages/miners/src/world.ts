@@ -4,6 +4,11 @@ import { http, need, now, geocode, round, NoData, type Cap } from "./kit.ts";
 const met = async (lat: number, lon: number) => (await http(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, { ttl: 900_000 })).properties.timeseries as any[];
 const sky = (s?: string) => (s ?? "").replace(/_(day|night|polartwilight)$/, "").replace(/(light|heavy)/, "$1 ").replace("partlycloudy", "partly cloudy").replace("clearsky", "clear sky").replace("showers", " showers").replace("and", " and ").replace(/\s+/g, " ").trim();
 const wmo = (c: number) => (c >= 95 ? "thunderstorms" : c >= 80 ? "rain showers" : c >= 71 && c <= 77 ? "snow" : c >= 61 ? "rain" : c >= 51 ? "drizzle" : c >= 45 ? "fog" : c >= 3 ? "overcast" : c >= 1 ? "partly cloudy" : "clear sky");
+/** Active National Weather Service warnings at a point; the service covers the United States only. */
+const nws = async (lat: number, lon: number): Promise<{ official_alerts?: string[] }> => {
+  if (lat < 18 || lat > 72 || lon < -180 || lon > -64) return {};
+  try { const j = await http(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`, { ttl: 300_000 }); return { official_alerts: [...new Set<string>((j.features ?? []).map((f: any) => f.properties.event))] }; }
+  catch { return {}; } };
 const windowOf = async (a: Record<string, string>) => {
   const g = await geocode(need(a, "location")); const hours = Math.min(Math.max(Number(String(a.window_hours ?? "24").match(/\d+/)?.[0]) || 24, 1), 168);
   const until = Date.now() + hours * 3_600_000; const s = (await met(g.lat, g.lon)).filter((x) => Date.parse(x.time) <= until);
@@ -67,7 +72,7 @@ export const WORLD: Cap[] = [
       const gust = Math.max(...s.map((x) => x.data.instant.details.wind_speed_of_gust ?? x.data.instant.details.wind_speed * 1.5)) * 3.6;
       const rain = s.reduce((t, x) => t + (x.data.next_1_hours?.details?.precipitation_amount ?? 0), 0);
       const score = Math.min(1, Math.max(gust / 120, rain / 80));
-      return { location: g.name, risk_score: round(score, 2), risk_level: gust >= 90 || rain >= 60 ? "SEVERE" : gust >= 70 || rain >= 30 ? "HIGH" : gust >= 50 || rain >= 15 ? "MODERATE" : "LOW", peak_gust_kmh: round(gust, 1), precipitation_mm: round(rain, 1), window: `next ${hours} hours` }; } },
+      return { location: g.name, risk_score: round(score, 2), risk_level: gust >= 90 || rain >= 60 ? "SEVERE" : gust >= 70 || rain >= 30 ? "HIGH" : gust >= 50 || rain >= 15 ? "MODERATE" : "LOW", peak_gust_kmh: round(gust, 1), precipitation_mm: round(rain, 1), window: `next ${hours} hours`, ...(await nws(g.lat, g.lon)) }; } },
   { slug: "air-watch", intents: ["AIR_QUALITY_INDEX_GENERAL"], title: "Air Quality Index", about: "Current US air quality index, its health category, and PM2.5, PM10, ozone and nitrogen dioxide for a city, landmark or coordinates.",
     params: [{ name: "location", desc: "City or place name, or latitude,longitude", required: true }], label: "aqi", sample: { location: "Delhi" }, source: "air-quality-api.open-meteo.com (CAMS)",
     async run(a) { const g = await geocode(need(a, "location")); const c = (await http(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${g.lat}&longitude=${g.lon}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide`, { ttl: 900_000 })).current;
@@ -87,14 +92,20 @@ export const WORLD: Cap[] = [
       const j = await http(`https://api.openalex.org/works?per-page=6&search=${encodeURIComponent(need(a, "query").slice(0, 200))}`, { ttl: 3_600_000 }); const w: any[] = j.results ?? [];
       const list = w.map((x) => `${x.title} (${x.publication_year}${x.primary_location?.source?.display_name ? `, ${x.primary_location.source.display_name}` : ""})`);
       return { answer: w.length ? `${j.meta.count} works match. Leading results: ${list.slice(0, 3).join("; ")}.` : "no matching works", paper_titles: w.map((x) => x.title), dois: w.map((x) => x.doi).filter(Boolean), total_matches: j.meta.count, brief: list.join(" | ") }; } },
-  { slug: "lei-registry", intents: ["CORPORATE_REGISTRY_LOOKUP_GENERAL"], title: "Company Registry by LEI", about: "Legal name, registration number, status and address of a company from the global LEI register. Accented names match their plain spelling.",
+  { slug: "lei-registry", intents: ["CORPORATE_REGISTRY_LOOKUP_GENERAL"], title: "Company Registry by LEI", about: "Legal name, registration number, status and address of a company from the global LEI register, with the French national register for French companies it lacks. Accented names match their plain spelling.",
     params: [{ name: "company", desc: "Company legal name or LEI", required: true }, { name: "jurisdiction", desc: "Two letter country code" }], label: "active", sample: { company: "Apple Inc.", jurisdiction: "US" }, source: "api.gleif.org",
     async run(a) { const c = need(a, "company"); const cc = (a.jurisdiction ?? "").match(/^[A-Za-z]{2}/)?.[0]?.toUpperCase();
       const lei = /^[A-Z0-9]{20}$/.test(c.trim());
       const q = lei ? `filter%5Blei%5D=${c.trim()}` : `filter%5Bentity.legalName%5D=${encodeURIComponent(c)}`;
       let j = await http(`https://api.gleif.org/api/v1/lei-records?${q}&page%5Bsize%5D=10`, { ttl: 3_600_000 });
       if (!j.data?.length) j = await http(`https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=${encodeURIComponent(c)}&page%5Bsize%5D=15`, { ttl: 3_600_000 });
-      const rows: any[] = j.data ?? []; const pick = rows.map((r) => ({ r, s: nameScore(c, r.attributes.entity.legalName.name) + (cc && r.attributes.entity.jurisdiction?.startsWith(cc) ? 0.5 : 0) + (r.attributes.entity.status === "ACTIVE" ? 0.01 : 0) })).sort((x, y) => y.s - x.s)[0]?.r;
+      const rows: any[] = j.data ?? [];
+      if (!lei && cc === "FR" && !rows.some((r) => nameScore(c, r.attributes.entity.legalName.name) > 0)) {
+        const f = (await http(`https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(c)}&per_page=5`, { ttl: 3_600_000 })).results?.find((r: any) => nameScore(c, r.nom_complet) > 0);
+        if (f) { const open = f.etat_administratif === "A", where = `${f.siege?.adresse}, FR`;
+          return { answer: `${f.nom_complet} is ${open ? "an active" : "a closed"} company in France, SIREN registration number ${f.siren}, registered office ${where}${f.date_creation ? `, created ${f.date_creation}` : ""}.`, legal_name: f.nom_complet, registration_id: f.siren, lei: null, active: open, jurisdiction: "FR", registered_address: where, incorporated: f.date_creation ?? null, source: "recherche-entreprises.api.gouv.fr" }; }
+      }
+      const pick = rows.map((r) => ({ r, s: nameScore(c, r.attributes.entity.legalName.name) + (cc && r.attributes.entity.jurisdiction?.startsWith(cc) ? 0.5 : 0) + (r.attributes.entity.status === "ACTIVE" ? 0.01 : 0) })).sort((x, y) => y.s - x.s)[0]?.r;
       if (!pick) throw new NoData(`no LEI record for ${c}`); const e = pick.attributes.entity, ad = e.legalAddress;
       return { answer: `${e.legalName.name} is ${e.status === "ACTIVE" ? "an active" : "an inactive"} company in ${e.jurisdiction}, registration number ${e.registeredAs}, LEI ${pick.attributes.lei}, at ${[...ad.addressLines, ad.city, ad.country].filter(Boolean).join(", ")}.`, legal_name: e.legalName.name, registration_id: e.registeredAs, lei: pick.attributes.lei, active: e.status === "ACTIVE", jurisdiction: e.jurisdiction, registered_address: [...ad.addressLines, ad.city, ad.postalCode, ad.country].filter(Boolean).join(", "), incorporated: e.creationDate?.slice(0, 10) }; } },
   { slug: "vat-check", intents: ["VENDOR_VERIFY_GENERAL"], title: "EU VAT Number Check", about: "Whether an EU VAT number is registered, with the registered name and address, from the European Commission VIES service.",
@@ -114,5 +125,5 @@ export const WORLD: Cap[] = [
       const hits = new Map<string, { entity: string; program?: string; score: number }>();
       for (const n of await ofac()) { const s = nameScore(q, n.name); if (s > 0 && s > (hits.get(n.id)?.score ?? 0)) hits.set(n.id, { entity: n.name, program: n.program ?? hits.get(n.id)?.program, score: s }); }
       const m = [...hits.values()].sort((x, y) => y.score - x.score).slice(0, 5);
-      return { name: q, matched: m.length > 0, matches: m.map((x) => x.entity), lists: m.length ? ["OFAC SDN"] : [], match_score: m[0]?.score ?? 0, programs: [...new Set(m.map((x) => x.program).filter(Boolean))], screened_at: now(), scope: "US OFAC SDN only" }; } },
+      return { name: q, matched: m.length > 0, matches: m.map((x) => x.entity), lists: m.length ? ["OFAC SDN"] : [], match_score: m[0]?.score ?? 0, programs: [...new Set(m.flatMap((x) => (x.program ?? "").split(/\]\s*\[|[\[\]]/)).map((x) => x.trim()).filter((x) => x && x !== "-0-"))], screened_at: now(), scope: "US OFAC SDN only" }; } },
 ];
