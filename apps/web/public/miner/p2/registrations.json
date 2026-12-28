@@ -1,0 +1,258 @@
+{
+  "wharfinger-crypto-spot": {
+    "tx": "0x057e0d140431c2d64adcb3b38e985960c99293b3d910ed913d1a267ef07a6a72",
+    "intents": [
+      "CRYPTO_PRICE_USD"
+    ],
+    "at": "2026-12-28T12:37:04.297Z"
+  },
+  "wharfinger-fx-reference": {
+    "tx": "0xf72e4c56acbd45bbd202b2a12b7ac36eab0ac96e2fecd9364a683b8e65cef7dd",
+    "intents": [
+      "FX_NOW_EUR",
+      "FX_NOW_CAD",
+      "FX_NOW_SEK"
+    ],
+    "at": "2026-12-28T12:37:42.285Z"
+  },
+  "wharfinger-currency-convert": {
+    "tx": "0x254394dc74bf70cfcef4c7778e4b7e63b403d0d473e2b86f5a5a746a0126e88f",
+    "intents": [
+      "CURRENCY_EXCHANGE_CONVERT"
+    ],
+    "at": "2026-12-28T12:38:04.764Z"
+  },
+  "wharfinger-policy-rates": {
+    "tx": "0x460b125343d95ffdeae5987bf08f4b0d1332c55bbb9f0b85885893a4abaa64c3",
+    "intents": [
+      "LOAN_INTEREST_RATE_QUOTE_GENERAL"
+    ],
+    "at": "2026-12-28T12:38:14.355Z"
+  },
+  "wharfinger-unemployment": {
+    "tx": "0x7b6d29783b01c2f082815cccfd26673a79d4cf87919c3bb7d273dafab06a1ba0",
+    "intents": [
+      "MACRO_ECONOMIC_INDICATOR_GENERAL"
+    ],
+    "at": "2026-12-28T12:38:28.848Z"
+  },
+  "wharfinger-asset-fundamentals": {
+    "tx": "0xec3edaeff1ca21385045d8cc93d531b07c2e99e6322f72c96324971f46db05fc",
+    "intents": [
+      "FINANCIAL_DATA_GENERAL"
+    ],
+    "at": "2026-12-28T12:38:38.604Z"
+  },
+  "wharfinger-defi-tvl": {
+    "tx": "0x6150964117abcc78a82a1f76b425978711279f5ac0fcb198c7f319a2557e789f",
+    "intents": [
+      "TVL_LOOKUP_GENERAL"
+    ],
+    "at": "2026-12-28T12:38:52.871Z"
+  },
+  "wharfinger-defi-yields": {
+    "tx": "0x3cda9044d2fc00ed72632a36b2aa04aa6a0965594dec62214156392acc5dc0bc",
+    "intents": [
+      "CRYPTO_YIELD_RATE_GENERAL"
+    ],
+    "at": "2026-12-28T12:39:02.690Z"
+  },
+  "wharfinger-dex-liquidity": {
+    "tx": "0xf7c488ed1699eaa74ca3f65975549b25a373d0cfef4b4742216794a4d9f2ddc3",
+    "intents": [
+      "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:39:16.827Z"
+  },
+  "wharfinger-swap-quote": {
+    "tx": "0xb597731af54dea9b10b56dbdd1aa2523854449f363e57cce9843008c2eef2644",
+    "intents": [
+      "OPTIMAL_EXECUTION_ROUTE_GENERAL"
+    ],
+    "at": "2026-12-28T12:39:26.798Z"
+  },
+  "wharfinger-btc-hashprice": {
+    "tx": "0x043c510d0b963622d7eb11dfe4fabf0f5cae660b06711fdf53b222e43687e2f7",
+    "intents": [
+      "MINING_HASHPRICE_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:39:53.317Z"
+  },
+  "wharfinger-gas-oracle": {
+    "tx": "0xb8332641cfd4bde7f90dcaa97695677e1468f9ef7ac6e9484101e2683add450c",
+    "intents": [
+      "GAS_PRICE_GENERAL"
+    ],
+    "at": "2026-12-28T12:40:03.100Z"
+  },
+  "wharfinger-token-supply": {
+    "tx": "0x30ecf69c6d8fcf46c918ff7a6fd4255cfe201989b140fa1da9d4a7d5dcf27984",
+    "intents": [
+      "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:40:17.225Z"
+  },
+  "wharfinger-wallet-balance": {
+    "tx": "0x9128a2d57c6e555fad8756f0e7c16bf7eceb9d46b4d49aaa06e69694e42fe62e",
+    "intents": [
+      "WALLET_BALANCE_CHECK_GENERAL"
+    ],
+    "at": "2026-12-28T12:40:26.864Z"
+  },
+  "wharfinger-tx-inspector": {
+    "tx": "0x1df3ce9d078305389667c0ed153e5cbb771aa4d8359cffe90fd1d8ee3f4ea8c7",
+    "intents": [
+      "ONCHAIN_TX_LOOKUP_GENERAL"
+    ],
+    "at": "2026-12-28T12:40:40.957Z"
+  },
+  "wharfinger-historic-balance": {
+    "tx": "0xa74c13a14895445f7d417a9955d93ef004ac686a89e6de1ce38a4351e3b0c986",
+    "intents": [
+      "ONCHAIN_METRIC_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:40:51.186Z"
+  },
+  "wharfinger-validator-balance": {
+    "tx": "0x8a918fe4b91dab0a6f7bb65bd14ae3dff859b4125fbbd137995b5e45475887f0",
+    "intents": [
+      "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:41:01.320Z"
+  },
+  "wharfinger-cve-cvss": {
+    "tx": "0xd09aa028f99288498347f9b048262f0b0726bcaef3bf84f5c4411ba0d3b6393f",
+    "intents": [
+      "CVE_LOOKUP_CVSS"
+    ],
+    "at": "2026-12-28T12:41:15.445Z"
+  },
+  "wharfinger-exploit-triage": {
+    "tx": "0xba7bf8350f128ddb45262bdbefccd22354b04f1e2a8b876c762eb2de6fcae8e4",
+    "intents": [
+      "VULNERABILITY_TRIAGE_GENERAL"
+    ],
+    "at": "2026-12-28T12:41:26.290Z"
+  },
+  "wharfinger-tls-verify": {
+    "tx": "0xe4bddf10274b67a60c9584061188f3ff90234b28051533789180e02143d3edb9",
+    "intents": [
+      "SSL_VERIFICATION_CERT"
+    ],
+    "at": "2026-12-28T12:41:40.668Z"
+  },
+  "wharfinger-dns-records": {
+    "tx": "0x8120303df8c1f3f132442cdd9bb9d0ec8ef157d4222b80b870e7c3582bdca4f4",
+    "intents": [
+      "DNS_RECORD_LOOKUP_GENERAL"
+    ],
+    "at": "2026-12-28T12:41:50.433Z"
+  },
+  "wharfinger-mail-auth": {
+    "tx": "0xd6ab4554a22b642031d2f947f55451bb1a80dba5b6d3ec0440a9660f3db8ef80",
+    "intents": [
+      "EMAIL_SECURITY_GENERAL"
+    ],
+    "at": "2026-12-28T12:42:04.396Z"
+  },
+  "wharfinger-url-guard": {
+    "tx": "0x3f9f810205c06f99849f18cca19b4e635932936fe1a856cf163b3943aec48077",
+    "intents": [
+      "URL_SCAN_VERDICT",
+      "URL_SAFE_GENERAL"
+    ],
+    "at": "2026-12-28T12:42:39.910Z"
+  },
+  "wharfinger-header-audit": {
+    "tx": "0x6287a07bc19b666e766260ee3950c1f9679ea3cffb39191168c379a3ce14beb6",
+    "intents": [
+      "SECURITY_REVIEW_GENERAL"
+    ],
+    "at": "2026-12-28T12:42:49.705Z"
+  },
+  "wharfinger-endpoint-health": {
+    "tx": "0x6f34ec84d15937e60e869b0c3c9ee2641769385601b914689395322f2d34855a",
+    "intents": [
+      "API_HEALTH_CHECK_GENERAL",
+      "SERVER_UPTIME_MONITOR_GENERAL"
+    ],
+    "at": "2026-12-28T12:43:04.140Z"
+  },
+  "wharfinger-ip-locator": {
+    "tx": "0xa8efaffe8083a71565698b42af7585fd4cf73e26c3651920bc475e11c70bb172",
+    "intents": [
+      "IP_GEOLOCATION_GENERAL"
+    ],
+    "at": "2026-12-28T12:43:13.677Z"
+  },
+  "wharfinger-temperature-now": {
+    "tx": "0xb303e25ed06ad00c1cee635542eef86253d134ef3860c9a78521b452e4843118",
+    "intents": [
+      "WEATHER_CHECK_TEMPERATURE"
+    ],
+    "at": "2026-12-28T12:43:52.771Z"
+  },
+  "wharfinger-forecast-window": {
+    "tx": "0x7b636381cc03acf9f4e2841f1d2657a07cecb3d2495154bc7544ecf22618841b",
+    "intents": [
+      "WEATHER_FORECAST_GENERAL"
+    ],
+    "at": "2026-12-28T12:44:02.530Z"
+  },
+  "wharfinger-weather-record": {
+    "tx": "0x02ae61c2caf767f241295ed930053bcab41fcd66fe7b7fc11c5a097923722e4a",
+    "intents": [
+      "WEATHER_FORECAST_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:44:17.171Z"
+  },
+  "wharfinger-storm-watch": {
+    "tx": "0xda5394cca3357637b1f68e220b04a7966acf3df53e0c2c4f1f858879de367af7",
+    "intents": [
+      "STORM_ALERT_GENERAL"
+    ],
+    "at": "2026-12-28T12:44:26.934Z"
+  },
+  "wharfinger-air-watch": {
+    "tx": "0x96800ebe8e3bab3d3ef76c5f76325ce345c70e88010f122f8cf2759592d1e849",
+    "intents": [
+      "AIR_QUALITY_INDEX_GENERAL"
+    ],
+    "at": "2026-12-28T12:44:40.857Z"
+  },
+  "wharfinger-road-eta": {
+    "tx": "0x007c7c1e752359db588cd9583da481515af4a78b74f2f51cc1fef8d64895a88e",
+    "intents": [
+      "ROUTE_ETA_GENERAL"
+    ],
+    "at": "2026-12-28T12:44:50.985Z"
+  },
+  "wharfinger-paper-search": {
+    "tx": "0x8309aec2124df1ab7325b8488fb49e2cb3acbc34bcb0b4bf9bc5a09a24c226e0",
+    "intents": [
+      "ACADEMIC_SEARCH_GENERAL"
+    ],
+    "at": "2026-12-28T12:45:05.370Z"
+  },
+  "wharfinger-lei-registry": {
+    "tx": "0x661ed5792f8419edf7b826b9e8f5ddd196f04d19faedb6aed33833b216886fd3",
+    "intents": [
+      "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    ],
+    "at": "2026-12-28T12:45:15.206Z"
+  },
+  "wharfinger-vat-check": {
+    "tx": "0x61115c9459d18130404a70019c4403c1590eae97c3326552f67ef9d5ce3a20de",
+    "intents": [
+      "VENDOR_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-28T12:45:29.500Z"
+  },
+  "wharfinger-sdn-screen": {
+    "tx": "0xe3c023bcc3e6bf7029746865c3934191f87873053c0d7922c37489630995563d",
+    "intents": [
+      "SANCTIONS_SCREENING_MATCH_GENERAL"
+    ],
+    "at": "2026-12-28T12:45:51.821Z"
+  }
+}

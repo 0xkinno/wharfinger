@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 
 const DIAMOND = "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b", USDC = "0xcc194e1a843B658526D0D5C431f670028582Ae17";
 const RPC = process.env.SEPOLIA_RPC ?? "https://ethereum-sepolia-rpc.publicnode.com", NODE = "https://devnode.telegraphprotocol.com";
-const dry = process.argv.includes("--dry"), only = process.argv[process.argv.indexOf("--only") + 1]?.split(",");
+const dry = process.argv.includes("--dry"), at = process.argv.indexOf("--only"), only = at < 0 ? null : process.argv[at + 1].split(",");
 const key = process.env.MINER_PRIVATE_KEY; if (!key) throw new Error("set MINER_PRIVATE_KEY (a testnet-only wallet)");
 const account = privateKeyToAccount(key);
 const pub = createPublicClient({ chain: sepolia, transport: http(RPC) }), wallet = createWalletClient({ account, chain: sepolia, transport: http(RPC) });
