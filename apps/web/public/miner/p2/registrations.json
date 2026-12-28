@@ -42,9 +42,9 @@
     "intents": [
       "MACRO_ECONOMIC_INDICATOR_GENERAL"
     ],
-    "at": "2026-12-28T13:21:02.327Z",
+    "at": "2026-12-28T13:43:27.717Z",
     "registrationId": 7450,
-    "updateTx": "0xd2a26b2a4978471f88caaccedc81d3cb4f03308a0acfdc6ba095ef824906d21d"
+    "updateTx": "0xd27bf1cdcf1dba39badd7c1bb438d4f64ace02459e5c0661a8220c0fe3e1e678"
   },
   "wharfinger-asset-fundamentals": {
     "tx": "0xec3edaeff1ca21385045d8cc93d531b07c2e99e6322f72c96324971f46db05fc",
@@ -60,9 +60,9 @@
     "intents": [
       "TVL_LOOKUP_GENERAL"
     ],
-    "at": "2026-12-28T13:21:27.778Z",
+    "at": "2026-12-28T13:43:42.204Z",
     "registrationId": 7452,
-    "updateTx": "0x4e0d4d663d1f1bf3be9bae7501d043bcf8895452b7db93a8ea331b87e04851c3"
+    "updateTx": "0x4ff1321c2588fd8eaeb35e0bc1e8a2571ad616c8a08b7fda2d37464f0968fe0b"
   },
   "wharfinger-defi-yields": {
     "tx": "0x3cda9044d2fc00ed72632a36b2aa04aa6a0965594dec62214156392acc5dc0bc",
