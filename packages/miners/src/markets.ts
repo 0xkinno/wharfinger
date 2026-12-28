@@ -39,7 +39,7 @@ export const MARKETS: Cap[] = [
       const yr = Number(a.year) || 0;
       const j = await http(`https://api.worldbank.org/v2/country/${c}/indicator/SL.UEM.TOTL.ZS?format=json&per_page=80${yr ? `&date=${yr}` : ""}`, { ttl: 86_400_000 });
       const row = (j[1] ?? []).find((x: any) => x.value != null); if (!row) throw new NoData(`no figure for ${c}${yr ? ` in ${yr}` : ""}`);
-      return { indicator: "SL.UEM.TOTL.ZS", country: row.countryiso3code, country_name: row.country.value, year: Number(row.date), rate_pct: row.value }; } },
+      return { answer: `The unemployment rate in ${row.country.value} (${row.countryiso3code}) in ${row.date} was ${row.value}% of the total labour force (World Bank indicator SL.UEM.TOTL.ZS).`, indicator: "SL.UEM.TOTL.ZS", country: row.countryiso3code, country_name: row.country.value, year: Number(row.date), rate_pct: row.value }; } },
   { slug: "asset-fundamentals", intents: ["FINANCIAL_DATA_GENERAL"], title: "Crypto Asset Market Data", about: "Market capitalisation, 24 hour volume and supply for a crypto asset.",
     params: [{ name: "asset", desc: "Asset symbol or name, e.g. BTC", required: true }], label: "market_cap_usd", sample: { asset: "BTC" }, source: "api.coinpaprika.com",
     async run(a) { const q = need(a, "asset").toLowerCase(); const list = await http("https://api.coinpaprika.com/v1/tickers", { ttl: 300_000 });
@@ -48,15 +48,19 @@ export const MARKETS: Cap[] = [
       const u = t.quotes.USD; return { asset: t.symbol, market_cap_usd: u.market_cap, volume_24h_usd: u.volume_24h, metrics: `${t.name}, market rank ${t.rank}, price ${u.price} USD, 24h change ${u.percent_change_24h}%, total supply ${t.total_supply}, max supply ${t.max_supply}`, as_of: t.last_updated }; } },
   { slug: "defi-tvl", intents: ["TVL_LOOKUP_GENERAL"], title: "DeFi TVL", about: "Total value locked for a DeFi protocol or a chain, from DefiLlama.",
     params: [{ name: "protocol", desc: "Protocol or chain name, e.g. aave or ethereum", required: true }], label: "tvl_usd", sample: { protocol: "aave" }, source: "api.llama.fi",
-    async run(a) { const q = need(a, "protocol").toLowerCase().replace(/\s+(protocol|chain|tvl)$/g, "").trim();
-      const chains = await http("https://api.llama.fi/v2/chains", { ttl: 600_000 }); const ch = (chains as any[]).find((c) => c.name.toLowerCase() === q);
-      if (ch) return { protocol_or_chain: ch.name, tvl_usd: ch.tvl, chain_tvl_usd: null, as_of: now() };
+    async run(a) { let q = need(a, "protocol").toLowerCase().replace(/\s+(protocol|chain|tvl)$/g, "").trim();
+      const on = q.match(/^(.+?)\s+on\s+(.+)$/); if (on) q = on[1]; const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+      const say = (name: string, tvl: number, where?: string, part?: number) => ({ answer: `${name} has ${usd(tvl)} in total value locked according to DefiLlama${where && part != null ? `, of which ${usd(part)} is on ${where}` : ""}.`, protocol_or_chain: name, tvl_usd: tvl, chain_tvl_usd: part ?? null, as_of: now() });
+      const chains = await http("https://api.llama.fi/v2/chains", { ttl: 600_000 }); const ch = !on && (chains as any[]).find((c) => c.name.toLowerCase() === q);
+      if (ch) return say(ch.name, ch.tvl);
       const all = (await http("https://api.llama.fi/protocols", { ttl: 900_000 })) as any[];
       const fam = all.filter((p) => p.slug === q || p.name.toLowerCase() === q || (p.parentProtocol ?? "").toLowerCase() === `parent#${q.replace(/\s+/g, "-")}`);
       const list = fam.length ? fam : all.filter((p) => p.name.toLowerCase().startsWith(q));
       if (!list.length) throw new NoData(`no protocol or chain called ${a.protocol}`);
-      const byChain: Record<string, number> = {}; for (const p of list) for (const [k, v] of Object.entries(p.chainTvls ?? {})) if (!k.includes("-") && !["staking", "pool2", "borrowed"].includes(k)) byChain[k] = (byChain[k] ?? 0) + (v as number);
-      return { protocol_or_chain: fam.length > 1 ? q : list[0].name, tvl_usd: list.reduce((s, p) => s + (p.tvl ?? 0), 0), chain_tvl_usd: null, by_chain: byChain, as_of: now() }; } },
+      const name = fam.length > 1 ? q.replace(/\b\w/g, (c) => c.toUpperCase()) : list[0].name; const total = list.reduce((s, p) => s + (p.tvl ?? 0), 0);
+      const want = on?.[2] ?? a.chain?.toLowerCase(); let where: string | undefined, part: number | undefined;
+      if (want) for (const p of list) for (const [k, v] of Object.entries(p.chainTvls ?? {})) if (k.toLowerCase() === want) { where = k; part = (part ?? 0) + (v as number); }
+      return say(name, total, where, part); } },
   { slug: "defi-yields", intents: ["CRYPTO_YIELD_RATE_GENERAL"], title: "DeFi Supply Yields", about: "Current supply APY of a lending or yield pool, from DefiLlama.",
     params: [{ name: "project", desc: "Protocol, e.g. aave-v3", required: true }, { name: "symbol", desc: "Asset, e.g. USDC", required: true }, { name: "chain", desc: "Chain, e.g. Ethereum" }],
     label: "supply_apy", sample: { project: "aave-v3", symbol: "USDC", chain: "Ethereum" }, source: "yields.llama.fi",
