@@ -39,7 +39,7 @@
       "MACRO_ECONOMIC_INDICATOR_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-unemployment.yaml",
-    "yaml_hash": "0xfa6bce3ffcd40e51fe3913f6f75d0fe116b31946f98a8329ac4e39571443ed6d"
+    "yaml_hash": "0x3c31ad493b7fbf870f2f7ee0ba07c1addadd3c2eac37ebed1ed166bd060f7b8d"
   },
   {
     "slug": "wharfinger-asset-fundamentals",
@@ -55,7 +55,7 @@
       "TVL_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-defi-tvl.yaml",
-    "yaml_hash": "0xf63e16f68f9b8a13c827d98f177ccef1425ff2aa2650aa9736cdec379ca4664c"
+    "yaml_hash": "0xe2736756041c16643406290ebcf731f151ea34297ec400fdccfa4042f379e4f1"
   },
   {
     "slug": "wharfinger-defi-yields",

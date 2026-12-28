@@ -1,6 +1,7 @@
-// Writes one Telegraph miner YAML per capability, plus a manifest with each file's SHA-256. Usage: pnpm exec tsx scripts/miners-yaml.ts
+// Writes one Telegraph miner YAML per capability, plus a manifest with each file's SHA-256. Usage: pnpm exec tsx scripts/miners-yaml.ts [capability...]
+// Name capabilities to rewrite only those: a registered file must keep its bytes, or it no longer matches the hash on chain.
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { CAPS } from "../packages/miners/src/index.ts";
 
 const BASE = "https://wharfinger-kinnoskis-projects.vercel.app";
@@ -62,14 +63,19 @@ ${o.intents.map((i) => `    - ${i}`).join("\n")}
 }
 const manifest: { slug: string; intents: string[]; yaml_url: string; yaml_hash: string }[] = [];
 async function main() {
-for (const c of CAPS) {
+const only = process.argv.slice(2);
+if (only.length) manifest.push(...JSON.parse(readFileSync(`${dir}/manifest.json`, "utf8")));
+for (const c of CAPS.filter((x) => !only.length || only.includes(x.slug))) {
   const slug = `wharfinger-${c.slug}`;
   const sample = await getJson(`${BASE}/api/m/${c.slug}`);
   const text = yaml({ slug, name: `Wharfinger ${c.title}`, about: `${c.about} Source: ${c.source}.`, path: `/${c.slug}`, external: `/api/m/${c.slug}`, intents: c.intents, params: c.params, label: c.label }) + await contract(`/${c.slug}`, c.intents, c.params, sample);
   writeFileSync(`${dir}/${slug}.yaml`, text);
-  manifest.push({ slug, intents: c.intents, yaml_url: `${BASE}/miner/p2/${slug}.yaml`, yaml_hash: "0x" + createHash("sha256").update(text).digest("hex") });
+  const entry = { slug, intents: c.intents, yaml_url: `${BASE}/miner/p2/${slug}.yaml`, yaml_hash: "0x" + createHash("sha256").update(text).digest("hex") };
+  const at = manifest.findIndex((m) => m.slug === slug); if (at < 0) manifest.push(entry); else manifest[at] = entry;
 }
 writeFileSync(`${dir}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
+
+if (only.length) return console.log(`rewrote ${only.join(", ")}`);
 
 // The first miner keeps its slug and registration id; its updated YAML is served from a new path so the registered file never changes.
 const portParams = [{ name: "port", desc: "Port name or UN/LOCODE, for example Rotterdam, Singapore, NLRTM or Kotka", required: true }];

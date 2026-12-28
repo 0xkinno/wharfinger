@@ -40,5 +40,5 @@ semantics:
   supported_intents:
     - MACRO_ECONOMIC_INDICATOR_GENERAL
 input_schema: {"type":"object","required":["country"],"properties":{"country":{"type":"string","description":"Country name or ISO code"},"indicator":{"type":"string","description":"unemployment rate"},"year":{"type":"integer","description":"Year; latest when absent"}}}
-output_schema: {"type":"object","properties":{"indicator":{"type":"string"},"country":{"type":"string"},"country_name":{"type":"string"},"year":{"type":"number"},"rate_pct":{"type":"number"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"indicator":{"type":"string"},"country":{"type":"string"},"country_name":{"type":"string"},"year":{"type":"number"},"rate_pct":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"MACRO_ECONOMIC_INDICATOR_GENERAL":{"endpoint":"/unemployment","input":{"country":{"from":"country","how":"Country name or ISO code"},"indicator":{"from":"indicator","how":"unemployment rate"},"year":{"from":"year","how":"Year; latest when absent"}},"output":{"rate_pct":{"path":"rate_pct"}}}}
