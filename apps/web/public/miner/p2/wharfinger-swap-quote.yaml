@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-swap-quote
 protocol: generic
 name: "Wharfinger Uniswap Best Route"
-description: "Best Uniswap v3 quote for selling exactly one unit of a token for another on Ethereum, quoted on chain across every fee tier. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
+description: "Best quote for selling an amount of one token for another: Uniswap v3 on Ethereum, direct or through WETH, quoted on chain across every fee tier, and Jupiter for Solana pairs. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /swap-quote
     external_path: /api/m/swap-quote
     method: GET
-    description: "Best Uniswap v3 quote for selling exactly one unit of a token for another on Ethereum, quoted on chain across every fee tier. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
+    description: "Best quote for selling an amount of one token for another: Uniswap v3 on Ethereum, direct or through WETH, quoted on chain across every fee tier, and Jupiter for Solana pairs. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
     intents: [OPTIMAL_EXECUTION_ROUTE_GENERAL]
     params:
       query:
@@ -25,11 +25,20 @@ endpoints:
             type: string
             intents: ["*"]
             description: "Sell/buy pair, e.g. ETH/USDC"
+        optional:
+          - name: amount
+            type: string
+            intents: ["*"]
+            description: "How much of the first token to sell, default 1"
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum (default) or solana"
 semantics:
   signal_mapping:
     label_field: amount_out
   supported_intents:
     - OPTIMAL_EXECUTION_ROUTE_GENERAL
-input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"Sell/buy pair, e.g. ETH/USDC"}}}
-output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_out":{"type":"number"},"amount_out_whole":{"type":"number"},"route":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"Sell/buy pair, e.g. ETH/USDC"},"amount":{"type":"string","description":"How much of the first token to sell, default 1"},"chain":{"type":"string","description":"ethereum (default) or solana"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_in":{"type":"number"},"amount_out":{"type":"number"},"amount_out_whole":{"type":"number"},"price":{"type":"number"},"route":{"type":"string"},"chain":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"OPTIMAL_EXECUTION_ROUTE_GENERAL":{"endpoint":"/swap-quote","input":{"pair":{"from":"pair","how":"Sell/buy pair, e.g. ETH/USDC"}},"output":{"amount_out":{"path":"amount_out"},"answer":{"path":"answer"}}}}

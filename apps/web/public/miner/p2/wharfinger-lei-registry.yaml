@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-lei-registry
 protocol: generic
 name: "Wharfinger Company Registry by LEI"
-description: "Legal name, registration number, status and address of a company from the global LEI register. Accented names match their plain spelling. Source: api.gleif.org."
+description: "Legal name, registration number, status and address of a company from the global LEI register, with the French national register for French companies it lacks. Accented names match their plain spelling. Source: api.gleif.org."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /lei-registry
     external_path: /api/m/lei-registry
     method: GET
-    description: "Legal name, registration number, status and address of a company from the global LEI register. Accented names match their plain spelling. Source: api.gleif.org."
+    description: "Legal name, registration number, status and address of a company from the global LEI register, with the French national register for French companies it lacks. Accented names match their plain spelling. Source: api.gleif.org."
     intents: [CORPORATE_REGISTRY_LOOKUP_GENERAL]
     params:
       query:

@@ -55,7 +55,7 @@
       "TVL_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-defi-tvl.yaml",
-    "yaml_hash": "0xd02dac9ad2875b7a031910aa036d24882d4e60f7bf68186e8c943cf66caec49a"
+    "yaml_hash": "0x23513a4bcb9b2730e98adc2cef8ee0aadce4551badff3b75ecbaef74c70a32f9"
   },
   {
     "slug": "wharfinger-defi-yields",
@@ -79,7 +79,7 @@
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-swap-quote.yaml",
-    "yaml_hash": "0x9748be0dd91dc07e012ba50ac065590e004cf950dc126273c9def51ed626506b"
+    "yaml_hash": "0xaf6b7ea66bb7e9a69e7e75f1ec8506a7fbfa8a3fc7ff232aa6b05efd6bfa3954"
   },
   {
     "slug": "wharfinger-btc-hashprice",
@@ -184,7 +184,7 @@
       "URL_SAFE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-url-guard.yaml",
-    "yaml_hash": "0x239f07e4d53dd8accc76408ecca6376da2cd0d9a1d7bf5667ff821d9f7c44383"
+    "yaml_hash": "0xe9b59050c806316f27c8108aead62e2a6b4eb5df3576c7e0c54e10a82bd10b76"
   },
   {
     "slug": "wharfinger-header-audit",
@@ -241,7 +241,7 @@
       "STORM_ALERT_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-storm-watch.yaml",
-    "yaml_hash": "0x25ebe4814bc49d50b204aca6b9a3f1fa8f9bc88dbe5648a202ff3dc40af505bd"
+    "yaml_hash": "0x430d7450671dfe290dc397531c6352ac4b2e0f3510bf65fd6fb2eb660ed0e82e"
   },
   {
     "slug": "wharfinger-air-watch",
@@ -273,7 +273,7 @@
       "CORPORATE_REGISTRY_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-lei-registry.yaml",
-    "yaml_hash": "0x73e60bfcf3c875debe389bbe6c895128cdb0457ca1ebddbbdce5e9570a6e778e"
+    "yaml_hash": "0x9b1c1ce3e8133e6c0ec37d43a0af79550533ebb4c5e8758ff699fa4d3fd78839"
   },
   {
     "slug": "wharfinger-vat-check",
