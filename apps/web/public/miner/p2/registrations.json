@@ -60,9 +60,9 @@
     "intents": [
       "TVL_LOOKUP_GENERAL"
     ],
-    "at": "2026-12-28T15:11:52.917Z",
+    "at": "2026-12-28T16:22:53.322Z",
     "registrationId": 7452,
-    "updateTx": "0xde76bae2a495d938414325e6dca6735aaee96fca23cc2d9442070c135f591632"
+    "updateTx": "0xde52282b00d246dca4d7d4b91bd4ac46181bcfd57639044dd8537cf4ad85c104"
   },
   "wharfinger-defi-yields": {
     "tx": "0x3cda9044d2fc00ed72632a36b2aa04aa6a0965594dec62214156392acc5dc0bc",
@@ -87,9 +87,9 @@
     "intents": [
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
-    "at": "2026-12-28T15:12:03.207Z",
+    "at": "2026-12-28T16:23:04.010Z",
     "registrationId": 7455,
-    "updateTx": "0x8712b2eba32f1c9bcc295eded4b69519ed4ea8bec9e34a08f827a7367406076b"
+    "updateTx": "0x573d97e2581bd9595c795034d5305fb15dacd3b1882a77aad5415f2b95ccb9fb"
   },
   "wharfinger-btc-hashprice": {
     "tx": "0x043c510d0b963622d7eb11dfe4fabf0f5cae660b06711fdf53b222e43687e2f7",
@@ -205,9 +205,9 @@
       "URL_SCAN_VERDICT",
       "URL_SAFE_GENERAL"
     ],
-    "at": "2026-12-28T13:58:03.412Z",
+    "at": "2026-12-28T16:23:26.948Z",
     "registrationId": 7468,
-    "updateTx": "0xb007616a94dc217774d6e19bed1af45e346d24aa3005095f6b58e7ae1390352b"
+    "updateTx": "0x1604b9115023d30df844cc7e01cd1eaac448d6564be237cf3e1890d9d1012450"
   },
   "wharfinger-header-audit": {
     "tx": "0x6287a07bc19b666e766260ee3950c1f9679ea3cffb39191168c379a3ce14beb6",
@@ -269,9 +269,9 @@
     "intents": [
       "STORM_ALERT_GENERAL"
     ],
-    "at": "2026-12-28T13:26:04.054Z",
+    "at": "2026-12-28T16:23:41.478Z",
     "registrationId": 7475,
-    "updateTx": "0xa1db42cfa2213b5bac948a7919bd02deedcf41ebb2dfd5623816d3172ed59466"
+    "updateTx": "0x451f42b60ba0b1f45ab62521877b0ea3d5dcbc2d61a54f4a44de23b4adf20a6c"
   },
   "wharfinger-air-watch": {
     "tx": "0x96800ebe8e3bab3d3ef76c5f76325ce345c70e88010f122f8cf2759592d1e849",
@@ -305,9 +305,9 @@
     "intents": [
       "CORPORATE_REGISTRY_LOOKUP_GENERAL"
     ],
-    "at": "2026-12-28T15:12:38.271Z",
+    "at": "2026-12-28T16:23:51.970Z",
     "registrationId": 7479,
-    "updateTx": "0x01b9ff5095a418729682d3291b5d3d8a0126fa0a6ddd3b4081ee5f4300aa5585"
+    "updateTx": "0xe091bdaf10ef834a08721ef6b68f10dc7c96f5e7ce77807e737889262f89ac66"
   },
   "wharfinger-vat-check": {
     "tx": "0x61115c9459d18130404a70019c4403c1590eae97c3326552f67ef9d5ce3a20de",
