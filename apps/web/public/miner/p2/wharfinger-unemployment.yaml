@@ -2,8 +2,8 @@ version: "1"
 kind: miner
 slug: wharfinger-unemployment
 protocol: generic
-name: "Wharfinger World Bank Unemployment"
-description: "Unemployment rate, percent of the labour force, from World Bank indicator SL.UEM.TOTL.ZS. Source: api.worldbank.org."
+name: "Wharfinger World Bank Macro Indicators"
+description: "Unemployment, GDP growth, per capita growth, trade, savings, investment or inflation for a country and year, from World Bank indicators. Source: api.worldbank.org."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /unemployment
     external_path: /api/m/unemployment
     method: GET
-    description: "Unemployment rate, percent of the labour force, from World Bank indicator SL.UEM.TOTL.ZS. Source: api.worldbank.org."
+    description: "Unemployment, GDP growth, per capita growth, trade, savings, investment or inflation for a country and year, from World Bank indicators. Source: api.worldbank.org."
     intents: [MACRO_ECONOMIC_INDICATOR_GENERAL]
     params:
       query:
@@ -29,7 +29,7 @@ endpoints:
           - name: indicator
             type: string
             intents: ["*"]
-            description: "unemployment rate"
+            description: "Indicator name, e.g. unemployment rate, real GDP growth, total trade, inflation"
           - name: year
             type: integer
             intents: ["*"]
@@ -39,6 +39,6 @@ semantics:
     label_field: rate_pct
   supported_intents:
     - MACRO_ECONOMIC_INDICATOR_GENERAL
-input_schema: {"type":"object","required":["country"],"properties":{"country":{"type":"string","description":"Country name or ISO code"},"indicator":{"type":"string","description":"unemployment rate"},"year":{"type":"integer","description":"Year; latest when absent"}}}
+input_schema: {"type":"object","required":["country"],"properties":{"country":{"type":"string","description":"Country name or ISO code"},"indicator":{"type":"string","description":"Indicator name, e.g. unemployment rate, real GDP growth, total trade, inflation"},"year":{"type":"integer","description":"Year; latest when absent"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"indicator":{"type":"string"},"country":{"type":"string"},"country_name":{"type":"string"},"year":{"type":"number"},"rate_pct":{"type":"number"},"source":{"type":"string"}}}
-intent_mapping: {"MACRO_ECONOMIC_INDICATOR_GENERAL":{"endpoint":"/unemployment","input":{"country":{"from":"country","how":"Country name or ISO code"},"indicator":{"from":"indicator","how":"unemployment rate"},"year":{"from":"year","how":"Year; latest when absent"}},"output":{"rate_pct":{"path":"rate_pct"}}}}
+intent_mapping: {"MACRO_ECONOMIC_INDICATOR_GENERAL":{"endpoint":"/unemployment","input":{"country":{"from":"country","how":"Country name or ISO code"},"indicator":{"from":"indicator","how":"Indicator name, e.g. unemployment rate, real GDP growth, total trade, inflation"},"year":{"from":"year","how":"Year; latest when absent"}},"output":{"rate_pct":{"path":"rate_pct"},"answer":{"path":"answer"}}}}

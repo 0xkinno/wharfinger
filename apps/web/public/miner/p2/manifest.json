@@ -39,7 +39,7 @@
       "MACRO_ECONOMIC_INDICATOR_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-unemployment.yaml",
-    "yaml_hash": "0x3c31ad493b7fbf870f2f7ee0ba07c1addadd3c2eac37ebed1ed166bd060f7b8d"
+    "yaml_hash": "0xe0909a1e64639417cc8856a120ac1c68f22d8da92ce66e85388c1c35f9123bdd"
   },
   {
     "slug": "wharfinger-asset-fundamentals",
@@ -55,7 +55,7 @@
       "TVL_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-defi-tvl.yaml",
-    "yaml_hash": "0xe2736756041c16643406290ebcf731f151ea34297ec400fdccfa4042f379e4f1"
+    "yaml_hash": "0xd02dac9ad2875b7a031910aa036d24882d4e60f7bf68186e8c943cf66caec49a"
   },
   {
     "slug": "wharfinger-defi-yields",
@@ -79,7 +79,7 @@
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-swap-quote.yaml",
-    "yaml_hash": "0x81e5cc7c2267b36af2c852882b0ff3728bf96f9854fba2fae06f6c892c572ce9"
+    "yaml_hash": "0x9748be0dd91dc07e012ba50ac065590e004cf950dc126273c9def51ed626506b"
   },
   {
     "slug": "wharfinger-btc-hashprice",
@@ -225,7 +225,7 @@
       "WEATHER_FORECAST_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-forecast-window.yaml",
-    "yaml_hash": "0x2a3de048189a26df82a5a5413fff5ae418b12f3fda20896f1bfb8590f0369905"
+    "yaml_hash": "0x07f67059147305604334a6e2ba3da2f08f942d45eb88a99cc0ee100c3613b342"
   },
   {
     "slug": "wharfinger-weather-record",
@@ -249,7 +249,7 @@
       "AIR_QUALITY_INDEX_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-air-watch.yaml",
-    "yaml_hash": "0x535d0915d16b5a895ea718ad7d6c49c0d992968d02b79ec390943ea5fdca238f"
+    "yaml_hash": "0x5a8919851e7978aa5ad4f25e73f6db1d8f53ccea3cba5b0f895929d6c057ff69"
   },
   {
     "slug": "wharfinger-road-eta",
@@ -273,7 +273,7 @@
       "CORPORATE_REGISTRY_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-lei-registry.yaml",
-    "yaml_hash": "0x2bae7ca679db3aa244f1c4e05dfdf0f93ddbf567699c7347d6ada2c6600ac712"
+    "yaml_hash": "0x73e60bfcf3c875debe389bbe6c895128cdb0457ca1ebddbbdce5e9570a6e778e"
   },
   {
     "slug": "wharfinger-vat-check",
@@ -289,6 +289,6 @@
       "SANCTIONS_SCREENING_MATCH_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-sdn-screen.yaml",
-    "yaml_hash": "0xabcfa3bd8dd736bd52518f95418fe6e070c218abeea1262bbf927f48c168a609"
+    "yaml_hash": "0x280823d6036ea6ff33b4f45df215b92933e2ac0a8998490cb5c63e99712bde0f"
   }
 ]

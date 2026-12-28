@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-air-watch
 protocol: generic
 name: "Wharfinger Air Quality Index"
-description: "Current US AQI and pollutant levels for a place. Source: air-quality-api.open-meteo.com (CAMS)."
+description: "Current US air quality index, its health category, and PM2.5, PM10, ozone and nitrogen dioxide for a city, landmark or coordinates. Source: air-quality-api.open-meteo.com (CAMS)."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /air-watch
     external_path: /api/m/air-watch
     method: GET
-    description: "Current US AQI and pollutant levels for a place. Source: air-quality-api.open-meteo.com (CAMS)."
+    description: "Current US air quality index, its health category, and PM2.5, PM10, ozone and nitrogen dioxide for a city, landmark or coordinates. Source: air-quality-api.open-meteo.com (CAMS)."
     intents: [AIR_QUALITY_INDEX_GENERAL]
     params:
       query:

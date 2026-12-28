@@ -32,4 +32,4 @@ semantics:
     - TVL_LOOKUP_GENERAL
 input_schema: {"type":"object","required":["protocol"],"properties":{"protocol":{"type":"string","description":"Protocol or chain name, e.g. aave or ethereum"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"protocol_or_chain":{"type":"string"},"tvl_usd":{"type":"number"},"chain_tvl_usd":{"type":["string","number","null"]},"as_of":{"type":"string"},"source":{"type":"string"}}}
-intent_mapping: {"TVL_LOOKUP_GENERAL":{"endpoint":"/defi-tvl","input":{"protocol":{"from":"protocol","how":"Protocol or chain name, e.g. aave or ethereum"}},"output":{"protocol_or_chain":{"path":"protocol_or_chain"},"tvl_usd":{"path":"tvl_usd"},"chain_tvl_usd":{"path":"chain_tvl_usd"},"as_of":{"path":"as_of"}}}}
+intent_mapping: {"TVL_LOOKUP_GENERAL":{"endpoint":"/defi-tvl","input":{"protocol":{"from":"protocol","how":"Protocol or chain name, e.g. aave or ethereum"}},"output":{"protocol_or_chain":{"path":"protocol_or_chain"},"tvl_usd":{"path":"tvl_usd"},"chain_tvl_usd":{"path":"chain_tvl_usd"},"as_of":{"path":"as_of"},"answer":{"path":"answer"}}}}

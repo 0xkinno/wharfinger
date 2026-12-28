@@ -2,8 +2,8 @@ version: "1"
 kind: miner
 slug: wharfinger-swap-quote
 protocol: generic
-name: "Wharfinger ETH to USDC Best Route"
-description: "Best Uniswap v3 quote for selling exactly 1 ETH for USDC on Ethereum, quoted on chain across every fee tier. Source: Uniswap v3 QuoterV2 via public RPC."
+name: "Wharfinger Uniswap Best Route"
+description: "Best Uniswap v3 quote for selling exactly one unit of a token for another on Ethereum, quoted on chain across every fee tier. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /swap-quote
     external_path: /api/m/swap-quote
     method: GET
-    description: "Best Uniswap v3 quote for selling exactly 1 ETH for USDC on Ethereum, quoted on chain across every fee tier. Source: Uniswap v3 QuoterV2 via public RPC."
+    description: "Best Uniswap v3 quote for selling exactly one unit of a token for another on Ethereum, quoted on chain across every fee tier. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
     intents: [OPTIMAL_EXECUTION_ROUTE_GENERAL]
     params:
       query:
@@ -24,12 +24,12 @@ endpoints:
           - name: pair
             type: string
             intents: ["*"]
-            description: "ETH/USDC"
+            description: "Sell/buy pair, e.g. ETH/USDC"
 semantics:
   signal_mapping:
     label_field: amount_out
   supported_intents:
     - OPTIMAL_EXECUTION_ROUTE_GENERAL
-input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"ETH/USDC"}}}
-output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_out":{"type":"number"},"amount_out_usdc":{"type":"number"},"route":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
-intent_mapping: {"OPTIMAL_EXECUTION_ROUTE_GENERAL":{"endpoint":"/swap-quote","input":{"pair":{"from":"pair","how":"ETH/USDC"}},"output":{"amount_out":{"path":"amount_out"},"answer":{"path":"answer"}}}}
+input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"Sell/buy pair, e.g. ETH/USDC"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_out":{"type":"number"},"amount_out_whole":{"type":"number"},"route":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"OPTIMAL_EXECUTION_ROUTE_GENERAL":{"endpoint":"/swap-quote","input":{"pair":{"from":"pair","how":"Sell/buy pair, e.g. ETH/USDC"}},"output":{"amount_out":{"path":"amount_out"},"answer":{"path":"answer"}}}}
