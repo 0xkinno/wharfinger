@@ -103,7 +103,7 @@
       "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-token-supply.yaml",
-    "yaml_hash": "0x1bfe1abc1933e76022f5f6a7e92e0359a1dbb49fe57488f78b50089f20286167"
+    "yaml_hash": "0xf080d1081b657038d1a6f087cf5c673df7725ee8130db06b6cc493169f6d8a48"
   },
   {
     "slug": "wharfinger-wallet-balance",
@@ -111,7 +111,7 @@
       "WALLET_BALANCE_CHECK_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-wallet-balance.yaml",
-    "yaml_hash": "0xa8a0453fc3e919af3c2da6901c9642c4d0879ef4d3ad5fa72d09a4e0d3122862"
+    "yaml_hash": "0x8bbd6c93b04458a2fddf0c313d44a2e7d85c8ab382617ad2210d61441b85a13d"
   },
   {
     "slug": "wharfinger-tx-inspector",
@@ -151,7 +151,7 @@
       "VULNERABILITY_TRIAGE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-exploit-triage.yaml",
-    "yaml_hash": "0xa6462efee6cb1a081f4665157d69599817ac067844c75a101b990d667657d068"
+    "yaml_hash": "0x0dc5f364f8e3ce05d11cf2abbf2e7bfa3136cc8c6874afa2c87c8432d85062f3"
   },
   {
     "slug": "wharfinger-tls-verify",
@@ -184,7 +184,7 @@
       "URL_SAFE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-url-guard.yaml",
-    "yaml_hash": "0xce2421ab27a58b111645f44b4899ba51bc6ab45085fc017b85b43c9d4077792d"
+    "yaml_hash": "0x239f07e4d53dd8accc76408ecca6376da2cd0d9a1d7bf5667ff821d9f7c44383"
   },
   {
     "slug": "wharfinger-header-audit",
@@ -225,7 +225,7 @@
       "WEATHER_FORECAST_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-forecast-window.yaml",
-    "yaml_hash": "0xa99cf696579fc47bd6a8a62a4c464b02727c0a6e526b7278f7a5b6315a2b65f3"
+    "yaml_hash": "0x2a3de048189a26df82a5a5413fff5ae418b12f3fda20896f1bfb8590f0369905"
   },
   {
     "slug": "wharfinger-weather-record",
@@ -273,7 +273,7 @@
       "CORPORATE_REGISTRY_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-lei-registry.yaml",
-    "yaml_hash": "0xdf462af25abfcd3b5c80fa006b7e7cc6ed0176e52a8f6390e141b03ff4b21777"
+    "yaml_hash": "0x2bae7ca679db3aa244f1c4e05dfdf0f93ddbf567699c7347d6ada2c6600ac712"
   },
   {
     "slug": "wharfinger-vat-check",

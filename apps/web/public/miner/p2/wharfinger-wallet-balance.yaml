@@ -40,5 +40,5 @@ semantics:
   supported_intents:
     - WALLET_BALANCE_CHECK_GENERAL
 input_schema: {"type":"object","required":["address"],"properties":{"address":{"type":"string","description":"Wallet address"},"chain":{"type":"string","description":"Chain, default ethereum"},"token":{"type":"string","description":"Token symbol or contract; native coin when absent"}}}
-output_schema: {"type":"object","properties":{"address":{"type":"string"},"chain":{"type":"string"},"balance":{"type":"number"},"token_symbol":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"address":{"type":"string"},"chain":{"type":"string"},"balance":{"type":"number"},"token_symbol":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"WALLET_BALANCE_CHECK_GENERAL":{"endpoint":"/wallet-balance","input":{"address":{"from":"address","how":"Wallet address"},"chain":{"from":"chain","how":"Chain, default ethereum"},"token":{"from":"token","how":"Token symbol or contract; native coin when absent"}},"output":{"address":{"path":"address"},"chain":{"path":"chain"},"balance":{"path":"balance"},"token_symbol":{"path":"token_symbol"},"as_of":{"path":"as_of"}}}}

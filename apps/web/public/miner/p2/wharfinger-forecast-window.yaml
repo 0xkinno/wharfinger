@@ -36,5 +36,5 @@ semantics:
   supported_intents:
     - WEATHER_FORECAST_GENERAL
 input_schema: {"type":"object","required":["location"],"properties":{"location":{"type":"string","description":"City or place name"},"window_hours":{"type":"integer","description":"Hours ahead, default 24"}}}
-output_schema: {"type":"object","properties":{"location":{"type":"string"},"when":{"type":"string"},"temp_max_c":{"type":"number"},"temp_min_c":{"type":"number"},"precipitation_probability_pct":{"type":"number"},"condition":{"type":"string"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"location":{"type":"string"},"when":{"type":"string"},"temp_max_c":{"type":"number"},"temp_min_c":{"type":"number"},"precipitation_probability_pct":{"type":"number"},"condition":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"WEATHER_FORECAST_GENERAL":{"endpoint":"/forecast-window","input":{"location":{"from":"location","how":"City or place name"},"window_hours":{"from":"window_hours","how":"Hours ahead, default 24"}},"output":{"location":{"path":"location"},"when":{"path":"when"},"temp_max_c":{"path":"temp_max_c"},"temp_min_c":{"path":"temp_min_c"},"precipitation_probability_pct":{"path":"precipitation_probability_pct"},"condition":{"path":"condition"}}}}
