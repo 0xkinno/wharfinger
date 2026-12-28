@@ -1,0 +1,36 @@
+version: "1"
+kind: miner
+slug: wharfinger-road-eta
+protocol: generic
+name: "Wharfinger Road Travel Time"
+description: "Driving time and distance between two places over OpenStreetMap roads. Source: router.project-osrm.org."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /road-eta
+    external_path: /api/m/road-eta
+    method: GET
+    description: "Driving time and distance between two places over OpenStreetMap roads. Source: router.project-osrm.org."
+    intents: [ROUTE_ETA_GENERAL]
+    params:
+      query:
+        required:
+          - name: origin
+            type: string
+            intents: ["*"]
+            description: "Start place"
+          - name: destination
+            type: string
+            intents: ["*"]
+            description: "End place"
+semantics:
+  signal_mapping:
+    label_field: duration
+  supported_intents:
+    - ROUTE_ETA_GENERAL

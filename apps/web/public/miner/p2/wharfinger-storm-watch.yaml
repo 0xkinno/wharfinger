@@ -1,0 +1,37 @@
+version: "1"
+kind: miner
+slug: wharfinger-storm-watch
+protocol: generic
+name: "Wharfinger Storm Risk"
+description: "Peak gusts and rainfall ahead for a place, with a stated risk level. Source: api.met.no."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /storm-watch
+    external_path: /api/m/storm-watch
+    method: GET
+    description: "Peak gusts and rainfall ahead for a place, with a stated risk level. Source: api.met.no."
+    intents: [STORM_ALERT_GENERAL]
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: "City or place name"
+        optional:
+          - name: window_hours
+            type: integer
+            intents: ["*"]
+            description: "Hours ahead, default 24"
+semantics:
+  signal_mapping:
+    label_field: risk_score
+  supported_intents:
+    - STORM_ALERT_GENERAL

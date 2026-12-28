@@ -1,0 +1,41 @@
+version: "1"
+kind: miner
+slug: wharfinger-currency-convert
+protocol: generic
+name: "Wharfinger Currency Converter"
+description: "Converts an amount between two currencies at the ECB reference rate and shows the rate used. Source: api.frankfurter.app (ECB)."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /currency-convert
+    external_path: /api/m/currency-convert
+    method: GET
+    description: "Converts an amount between two currencies at the ECB reference rate and shows the rate used. Source: api.frankfurter.app (ECB)."
+    intents: [CURRENCY_EXCHANGE_CONVERT]
+    params:
+      query:
+        required:
+          - name: from_currency
+            type: string
+            intents: ["*"]
+            description: "Currency code to convert from, e.g. USD"
+          - name: to_currency
+            type: string
+            intents: ["*"]
+            description: "Currency code to convert into, e.g. EUR"
+        optional:
+          - name: amount
+            type: number
+            intents: ["*"]
+            description: "Amount in the source currency"
+semantics:
+  signal_mapping:
+    label_field: converted_amount
+  supported_intents:
+    - CURRENCY_EXCHANGE_CONVERT

@@ -1,0 +1,34 @@
+version: "1"
+kind: miner
+slug: wharfinger-fx-reference
+protocol: generic
+name: "Wharfinger ECB Reference FX"
+description: "How many units of a currency one US dollar buys, from the ECB daily reference rates. Source: api.frankfurter.app (ECB)."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /fx-reference
+    external_path: /api/m/fx-reference
+    method: GET
+    description: "How many units of a currency one US dollar buys, from the ECB daily reference rates. Source: api.frankfurter.app (ECB)."
+    intents: [FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK]
+    params:
+      query:
+        required:
+          - name: currency
+            type: string
+            intents: ["*"]
+            description: "Currency code quoted per US dollar, e.g. EUR"
+semantics:
+  signal_mapping:
+    label_field: rate
+  supported_intents:
+    - FX_NOW_EUR
+    - FX_NOW_CAD
+    - FX_NOW_SEK

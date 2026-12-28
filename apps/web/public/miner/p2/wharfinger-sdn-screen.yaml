@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-sdn-screen
+protocol: generic
+name: "Wharfinger OFAC Screening Without False Friends"
+description: "Screens a name against the US Treasury SDN list and its aliases. A match needs the distinctive words to agree, so shared generic words such as port or shipping never flag a clean name. Source: treasury.gov OFAC SDN and alias files."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /sdn-screen
+    external_path: /api/m/sdn-screen
+    method: GET
+    description: "Screens a name against the US Treasury SDN list and its aliases. A match needs the distinctive words to agree, so shared generic words such as port or shipping never flag a clean name. Source: treasury.gov OFAC SDN and alias files."
+    intents: [SANCTIONS_SCREENING_MATCH_GENERAL]
+    params:
+      query:
+        required:
+          - name: name
+            type: string
+            intents: ["*"]
+            description: "Person, company or vessel name"
+semantics:
+  signal_mapping:
+    label_field: matched
+  supported_intents:
+    - SANCTIONS_SCREENING_MATCH_GENERAL

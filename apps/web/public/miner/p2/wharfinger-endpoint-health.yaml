@@ -1,0 +1,33 @@
+version: "1"
+kind: miner
+slug: wharfinger-endpoint-health
+protocol: generic
+name: "Wharfinger Endpoint Health Probe"
+description: "Whether an API or web server is answering right now, with status code, latency and redirects. Source: live request."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /endpoint-health
+    external_path: /api/m/endpoint-health
+    method: GET
+    description: "Whether an API or web server is answering right now, with status code, latency and redirects. Source: live request."
+    intents: [API_HEALTH_CHECK_GENERAL, SERVER_UPTIME_MONITOR_GENERAL]
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents: ["*"]
+            description: "URL or host to probe"
+semantics:
+  signal_mapping:
+    label_field: status
+  supported_intents:
+    - API_HEALTH_CHECK_GENERAL
+    - SERVER_UPTIME_MONITOR_GENERAL

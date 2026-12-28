@@ -1,0 +1,36 @@
+version: "1"
+kind: miner
+slug: wharfinger-dns-records
+protocol: generic
+name: "Wharfinger DNS Record Lookup"
+description: "Live DNS records of one type for a domain, over DNS-over-HTTPS. Source: dns.google."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /dns-records
+    external_path: /api/m/dns-records
+    method: GET
+    description: "Live DNS records of one type for a domain, over DNS-over-HTTPS. Source: dns.google."
+    intents: [DNS_RECORD_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: name
+            type: string
+            intents: ["*"]
+            description: "Domain name"
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR"
+semantics:
+  signal_mapping:
+    label_field: has_record
+  supported_intents:
+    - DNS_RECORD_LOOKUP_GENERAL

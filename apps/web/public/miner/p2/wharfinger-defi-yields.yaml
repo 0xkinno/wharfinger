@@ -1,0 +1,41 @@
+version: "1"
+kind: miner
+slug: wharfinger-defi-yields
+protocol: generic
+name: "Wharfinger DeFi Supply Yields"
+description: "Current supply APY of a lending or yield pool, from DefiLlama. Source: yields.llama.fi."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /defi-yields
+    external_path: /api/m/defi-yields
+    method: GET
+    description: "Current supply APY of a lending or yield pool, from DefiLlama. Source: yields.llama.fi."
+    intents: [CRYPTO_YIELD_RATE_GENERAL]
+    params:
+      query:
+        required:
+          - name: project
+            type: string
+            intents: ["*"]
+            description: "Protocol, e.g. aave-v3"
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Asset, e.g. USDC"
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain, e.g. Ethereum"
+semantics:
+  signal_mapping:
+    label_field: supply_apy
+  supported_intents:
+    - CRYPTO_YIELD_RATE_GENERAL

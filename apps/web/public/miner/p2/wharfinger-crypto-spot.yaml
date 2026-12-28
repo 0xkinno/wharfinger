@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-crypto-spot
+protocol: generic
+name: "Wharfinger Crypto Spot Price"
+description: "Current US dollar spot price of a crypto asset from Coinbase, with Coinpaprika as fallback. Source: api.coinbase.com, api.coinpaprika.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /crypto-spot
+    external_path: /api/m/crypto-spot
+    method: GET
+    description: "Current US dollar spot price of a crypto asset from Coinbase, with Coinpaprika as fallback. Source: api.coinbase.com, api.coinpaprika.com."
+    intents: [CRYPTO_PRICE_USD]
+    params:
+      query:
+        required:
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Asset symbol, e.g. BTC"
+semantics:
+  signal_mapping:
+    label_field: price_usd
+  supported_intents:
+    - CRYPTO_PRICE_USD

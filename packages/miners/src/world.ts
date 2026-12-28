@@ -1,0 +1,93 @@
+// Weather, places, research and public records.
+import { http, need, now, geocode, round, NoData, type Cap } from "./kit.ts";
+
+const met = async (lat: number, lon: number) => (await http(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, { ttl: 900_000 })).properties.timeseries as any[];
+const sky = (s?: string) => (s ?? "").replace(/_(day|night|polartwilight)$/, "").replace(/(light|heavy)/, "$1 ").replace("partlycloudy", "partly cloudy").replace("clearsky", "clear sky").replace("showers", " showers").replace("and", " and ").replace(/\s+/g, " ").trim();
+const windowOf = async (a: Record<string, string>) => {
+  const g = await geocode(need(a, "location")); const hours = Math.min(Math.max(Number(String(a.window_hours ?? "24").match(/\d+/)?.[0]) || 24, 1), 168);
+  const until = Date.now() + hours * 3_600_000; const s = (await met(g.lat, g.lon)).filter((x) => Date.parse(x.time) <= until);
+  return { g, hours, s };
+};
+const words = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+const LEGAL = new Set("ltd limited llc inc incorporated corp corporation co company plc sa ag gmbh oy oyj ab as nv bv srl spa pte fze fzc jsc oao ooo pao zao".split(" "));
+/** A name matches only when every distinctive word of one side appears in the other, so shared generic words never make a match. */
+export function nameScore(query: string, listed: string) {
+  const generic = new Set([...LEGAL, ..."the of and for group holding holdings international trading services service shipping agency port marine company development bank general national state enterprise".split(" ")]);
+  const q = words(query), l = words(listed), qd = q.filter((w) => !generic.has(w)), ld = l.filter((w) => !generic.has(w));
+  if (!qd.length || !ld.length) return q.join(" ") === l.join(" ") ? 1 : 0;
+  const all = (x: string[], y: string[]) => x.every((w) => y.includes(w));
+  if (q.filter((w) => !LEGAL.has(w)).join(" ") === l.filter((w) => !LEGAL.has(w)).join(" ")) return 1;
+  if (all(qd, ld) && all(ld, qd)) return 0.95;
+  if (all(qd, ld) && qd.length >= 2) return 0.85;
+  return 0;
+}
+const csvRow = (line: string) => [...line.matchAll(/("([^"]|"")*"|[^,]*)(,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
+async function ofac() {
+  const [main, alt] = await Promise.all([http("https://www.treasury.gov/ofac/downloads/sdn.csv", { as: "text", ttl: 21_600_000 }), http("https://www.treasury.gov/ofac/downloads/alt.csv", { as: "text", ttl: 21_600_000 }).catch(() => "")]);
+  const names: { id: string; name: string; program?: string }[] = [];
+  for (const l of (main as string).split(/\r?\n/)) { const c = csvRow(l); if (c[1]) names.push({ id: c[0], name: c[2] === "individual" ? c[1].split(", ").reverse().join(" ") : c[1], program: c[3] }); }
+  for (const l of (alt as string).split(/\r?\n/)) { const c = csvRow(l); if (c[3]) names.push({ id: c[0], name: c[3] }); }
+  return names;
+}
+
+export const WORLD: Cap[] = [
+  { slug: "temperature-now", intents: ["WEATHER_CHECK_TEMPERATURE"], title: "Current Temperature", about: "Air temperature right now for a place, from the Norwegian Meteorological Institute.",
+    params: [{ name: "location", desc: "City or place name, or latitude,longitude", required: true }], label: "temperature_c", sample: { location: "Lagos" }, source: "api.met.no, geocoding-api.open-meteo.com",
+    async run(a) { const g = await geocode(need(a, "location")); const p = (await met(g.lat, g.lon))[0]; return { location: g.name, temperature_c: p.data.instant.details.air_temperature, observed_at: p.time, latitude: g.lat, longitude: g.lon }; } },
+  { slug: "forecast-window", intents: ["WEATHER_FORECAST_GENERAL"], title: "Weather Forecast", about: "Forecast for the next hours: high, low, chance of rain and conditions.",
+    params: [{ name: "location", desc: "City or place name", required: true }, { name: "window_hours", desc: "Hours ahead, default 24", type: "integer" }], label: "temp_max_c", sample: { location: "Kotka", window_hours: "24" }, source: "api.met.no",
+    async run(a) { const { g, hours, s } = await windowOf(a); const t = s.map((x) => x.data.instant.details.air_temperature);
+      const prob = Math.max(0, ...s.map((x) => x.data.next_1_hours?.details?.probability_of_precipitation ?? x.data.next_6_hours?.details?.probability_of_precipitation ?? 0));
+      return { location: g.name, when: `next ${hours} hours from ${s[0].time}`, temp_max_c: Math.max(...t), temp_min_c: Math.min(...t), precipitation_probability_pct: prob, condition: sky(s[0].data.next_6_hours?.summary?.symbol_code ?? s[0].data.next_1_hours?.summary?.symbol_code) }; } },
+  { slug: "weather-record", intents: ["WEATHER_FORECAST_VERIFY_GENERAL"], title: "Observed Daily Weather", about: "What the weather was on a given date: high, low, rainfall, for checking a claim or a forecast.",
+    params: [{ name: "location", desc: "City or place name, or latitude,longitude", required: true }, { name: "date", desc: "Date, YYYY-MM-DD", required: true }], label: "temp_max_c", sample: { location: "Kotka", date: "2026-12-01" }, source: "archive-api.open-meteo.com",
+    async run(a) { const g = await geocode(need(a, "location")); const d = new Date(need(a, "date")); if (Number.isNaN(+d)) throw new NoData(`unreadable date ${a.date}`); const day = d.toISOString().slice(0, 10);
+      const past = Date.now() - +d > 5 * 86_400_000; const host = past ? "archive-api.open-meteo.com/v1/archive" : "api.open-meteo.com/v1/forecast";
+      const j = await http(`https://${host}?latitude=${g.lat}&longitude=${g.lon}&start_date=${day}&end_date=${day}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=auto`, { ttl: 3_600_000 });
+      const v = j.daily; if (v?.temperature_2m_max?.[0] == null) throw new NoData(`no record for ${day}`); const rain = v.precipitation_sum[0];
+      return { location: g.name, date: day, temp_max_c: v.temperature_2m_max[0], temp_min_c: v.temperature_2m_min[0], precipitation_mm: rain, condition: rain >= 10 ? "heavy rain or snow" : rain >= 1 ? "wet" : "dry" }; } },
+  { slug: "storm-watch", intents: ["STORM_ALERT_GENERAL"], title: "Storm Risk", about: "Peak gusts and rainfall ahead for a place, with a stated risk level.",
+    params: [{ name: "location", desc: "City or place name", required: true }, { name: "window_hours", desc: "Hours ahead, default 24", type: "integer" }], label: "risk_score", sample: { location: "Bergen", window_hours: "48" }, source: "api.met.no",
+    async run(a) { const { g, hours, s } = await windowOf(a);
+      const gust = Math.max(...s.map((x) => x.data.instant.details.wind_speed_of_gust ?? x.data.instant.details.wind_speed * 1.5)) * 3.6;
+      const rain = s.reduce((t, x) => t + (x.data.next_1_hours?.details?.precipitation_amount ?? 0), 0);
+      const score = Math.min(1, Math.max(gust / 120, rain / 80));
+      return { location: g.name, risk_score: round(score, 2), risk_level: gust >= 90 || rain >= 60 ? "SEVERE" : gust >= 70 || rain >= 30 ? "HIGH" : gust >= 50 || rain >= 15 ? "MODERATE" : "LOW", peak_gust_kmh: round(gust, 1), precipitation_mm: round(rain, 1), window: `next ${hours} hours` }; } },
+  { slug: "air-watch", intents: ["AIR_QUALITY_INDEX_GENERAL"], title: "Air Quality Index", about: "Current US AQI and pollutant levels for a place.",
+    params: [{ name: "location", desc: "City or place name, or latitude,longitude", required: true }], label: "aqi", sample: { location: "Delhi" }, source: "air-quality-api.open-meteo.com (CAMS)",
+    async run(a) { const g = await geocode(need(a, "location")); const c = (await http(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${g.lat}&longitude=${g.lon}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide`, { ttl: 900_000 })).current;
+      const q = c.us_aqi; return { location: g.name, aqi: q, category: q <= 50 ? "good" : q <= 100 ? "moderate" : q <= 150 ? "unhealthy for sensitive groups" : q <= 200 ? "unhealthy" : q <= 300 ? "very unhealthy" : "hazardous", pm2_5: c.pm2_5, pm10: c.pm10, ozone: c.ozone, nitrogen_dioxide: c.nitrogen_dioxide, observed_at: c.time }; } },
+  { slug: "road-eta", intents: ["ROUTE_ETA_GENERAL"], title: "Road Travel Time", about: "Driving time and distance between two places over OpenStreetMap roads.",
+    params: [{ name: "origin", desc: "Start place", required: true }, { name: "destination", desc: "End place", required: true }], label: "duration", sample: { origin: "Helsinki", destination: "Turku" }, source: "router.project-osrm.org",
+    async run(a) { const o = await geocode(need(a, "origin")), d = await geocode(need(a, "destination"));
+      const j = await http(`https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=false`, { ttl: 3_600_000 }); const r = j.routes?.[0]; if (!r) throw new NoData("no road route between those places");
+      const min = Math.round(r.duration / 60); return { origin: o.name, destination: d.name, duration: Math.round(r.duration), duration_text: `${Math.floor(min / 60)} h ${min % 60} min`, duration_minutes: min, distance_km: round(r.distance / 1000, 1), note: "free-flow driving, without live traffic" }; } },
+  { slug: "paper-search", intents: ["ACADEMIC_SEARCH_GENERAL"], title: "Scholarly Paper Search", about: "Papers on a topic with titles, DOIs, years and citation counts from OpenAlex.",
+    params: [{ name: "query", desc: "Topic or question", required: true }], label: "total_matches", sample: { query: "CRISPR base editing" }, source: "api.openalex.org",
+    async run(a) { const j = await http(`https://api.openalex.org/works?per-page=6&search=${encodeURIComponent(need(a, "query").slice(0, 200))}`, { ttl: 3_600_000 }); const w: any[] = j.results ?? [];
+      const list = w.map((x) => `${x.title} (${x.publication_year}${x.primary_location?.source?.display_name ? `, ${x.primary_location.source.display_name}` : ""})`);
+      return { answer: w.length ? `${j.meta.count} works match. Leading results: ${list.slice(0, 3).join("; ")}.` : "no matching works", paper_titles: w.map((x) => x.title), dois: w.map((x) => x.doi).filter(Boolean), total_matches: j.meta.count, brief: list.join(" | ") }; } },
+  { slug: "lei-registry", intents: ["CORPORATE_REGISTRY_LOOKUP_GENERAL"], title: "Company Registry by LEI", about: "Legal name, registration number, status and address of a company from the global LEI register.",
+    params: [{ name: "company", desc: "Company legal name or LEI", required: true }, { name: "jurisdiction", desc: "Two letter country code" }], label: "active", sample: { company: "Apple Inc.", jurisdiction: "US" }, source: "api.gleif.org",
+    async run(a) { const c = need(a, "company"); const cc = (a.jurisdiction ?? "").match(/^[A-Za-z]{2}/)?.[0]?.toUpperCase();
+      const lei = /^[A-Z0-9]{20}$/.test(c.trim());
+      const q = lei ? `filter%5Blei%5D=${c.trim()}` : `filter%5Bentity.legalName%5D=${encodeURIComponent(c)}`;
+      let j = await http(`https://api.gleif.org/api/v1/lei-records?${q}&page%5Bsize%5D=10`, { ttl: 3_600_000 });
+      if (!j.data?.length) j = await http(`https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=${encodeURIComponent(c)}&page%5Bsize%5D=15`, { ttl: 3_600_000 });
+      const rows: any[] = j.data ?? []; const pick = rows.map((r) => ({ r, s: nameScore(c, r.attributes.entity.legalName.name) + (cc && r.attributes.entity.jurisdiction?.startsWith(cc) ? 0.5 : 0) + (r.attributes.entity.status === "ACTIVE" ? 0.01 : 0) })).sort((x, y) => y.s - x.s)[0]?.r;
+      if (!pick) throw new NoData(`no LEI record for ${c}`); const e = pick.attributes.entity, ad = e.legalAddress;
+      return { legal_name: e.legalName.name, registration_id: e.registeredAs, lei: pick.attributes.lei, active: e.status === "ACTIVE", jurisdiction: e.jurisdiction, registered_address: [...ad.addressLines, ad.city, ad.postalCode, ad.country].filter(Boolean).join(", "), incorporated: e.creationDate?.slice(0, 10) }; } },
+  { slug: "vat-check", intents: ["VENDOR_VERIFY_GENERAL"], title: "EU VAT Number Check", about: "Whether an EU VAT number is registered, with the registered name and address, from the European Commission VIES service.",
+    params: [{ name: "vat_number", desc: "VAT number with country prefix, e.g. IE6388047V", required: true }, { name: "vendor", desc: "Vendor name" }], label: "valid", sample: { vat_number: "IE6388047V" }, source: "ec.europa.eu VIES",
+    async run(a) { const raw = (a.vat_number ?? "").toUpperCase().replace(/[^A-Z0-9+*]/g, ""); if (!/^[A-Z]{2}./.test(raw)) throw new NoData("an EU VAT number with its two letter country prefix is required");
+      const j = await http(`https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${raw.slice(0, 2)}/vat/${raw.slice(2)}`, { ttl: 3_600_000 });
+      if (j.userError && !["VALID", "INVALID"].includes(j.userError)) throw new Error(`VIES: ${j.userError}`);
+      const name = j.name && j.name !== "---" ? j.name : null;
+      return { vendor: a.vendor ?? name, vat_number: raw, valid: Boolean(j.isValid), registered_name: name, registered_address: j.address && j.address !== "---" ? j.address.replace(/\n/g, ", ") : null, name_matches_vendor: a.vendor && name ? nameScore(a.vendor, name) > 0 : null }; } },
+  { slug: "sdn-screen", intents: ["SANCTIONS_SCREENING_MATCH_GENERAL"], title: "OFAC Screening Without False Friends", about: "Screens a name against the US Treasury SDN list and its aliases. A match needs the distinctive words to agree, so shared generic words such as port or shipping never flag a clean name.",
+    params: [{ name: "name", desc: "Person, company or vessel name", required: true }], label: "matched", sample: { name: "Rosoboronexport" }, source: "treasury.gov OFAC SDN and alias files",
+    async run(a) { const q = need(a, "name"); const hits = new Map<string, { entity: string; program?: string; score: number }>();
+      for (const n of await ofac()) { const s = nameScore(q, n.name); if (s > 0 && s > (hits.get(n.id)?.score ?? 0)) hits.set(n.id, { entity: n.name, program: n.program ?? hits.get(n.id)?.program, score: s }); }
+      const m = [...hits.values()].sort((x, y) => y.score - x.score).slice(0, 5);
+      return { name: q, matched: m.length > 0, matches: m.map((x) => x.entity), lists: m.length ? ["OFAC SDN"] : [], match_score: m[0]?.score ?? 0, programs: [...new Set(m.map((x) => x.program).filter(Boolean))], screened_at: now(), scope: "US OFAC SDN only" }; } },
+];

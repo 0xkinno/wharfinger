@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-policy-rates
+protocol: generic
+name: "Wharfinger Published Interest Rates"
+description: "US overnight and policy reference rates as published by the New York Fed: SOFR, EFFR, OBFR, TGCR, BGCR. Source: markets.newyorkfed.org."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /policy-rates
+    external_path: /api/m/policy-rates
+    method: GET
+    description: "US overnight and policy reference rates as published by the New York Fed: SOFR, EFFR, OBFR, TGCR, BGCR. Source: markets.newyorkfed.org."
+    intents: [LOAN_INTEREST_RATE_QUOTE_GENERAL]
+    params:
+      query:
+        required:
+          - name: rate
+            type: string
+            intents: ["*"]
+            description: "Which published rate, e.g. SOFR, EFFR, federal funds target"
+semantics:
+  signal_mapping:
+    label_field: rate_pct
+  supported_intents:
+    - LOAN_INTEREST_RATE_QUOTE_GENERAL

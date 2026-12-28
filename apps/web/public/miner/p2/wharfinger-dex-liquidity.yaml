@@ -1,0 +1,36 @@
+version: "1"
+kind: miner
+slug: wharfinger-dex-liquidity
+protocol: generic
+name: "Wharfinger DEX Pool Liquidity"
+description: "Total US dollar liquidity of a DEX pool, by address or pair name, from DexScreener. Source: api.dexscreener.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /dex-liquidity
+    external_path: /api/m/dex-liquidity
+    method: GET
+    description: "Total US dollar liquidity of a DEX pool, by address or pair name, from DexScreener. Source: api.dexscreener.com."
+    intents: [LIQUIDITY_DEPTH_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: pool
+            type: string
+            intents: ["*"]
+            description: "Pool address, or pair such as WETH/USDC"
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain of the pool"
+semantics:
+  signal_mapping:
+    label_field: liquidity_usd
+  supported_intents:
+    - LIQUIDITY_DEPTH_VERIFY_GENERAL

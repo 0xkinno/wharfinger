@@ -1,0 +1,41 @@
+version: "1"
+kind: miner
+slug: wharfinger-wallet-balance
+protocol: generic
+name: "Wharfinger Wallet Balance"
+description: "Native coin or ERC-20 balance of an address on seven EVM chains. Source: public JSON-RPC."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /wallet-balance
+    external_path: /api/m/wallet-balance
+    method: GET
+    description: "Native coin or ERC-20 balance of an address on seven EVM chains. Source: public JSON-RPC."
+    intents: [WALLET_BALANCE_CHECK_GENERAL]
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "Wallet address"
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain, default ethereum"
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol or contract; native coin when absent"
+semantics:
+  signal_mapping:
+    label_field: balance
+  supported_intents:
+    - WALLET_BALANCE_CHECK_GENERAL

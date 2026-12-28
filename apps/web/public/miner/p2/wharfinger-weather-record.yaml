@@ -1,0 +1,36 @@
+version: "1"
+kind: miner
+slug: wharfinger-weather-record
+protocol: generic
+name: "Wharfinger Observed Daily Weather"
+description: "What the weather was on a given date: high, low, rainfall, for checking a claim or a forecast. Source: archive-api.open-meteo.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /weather-record
+    external_path: /api/m/weather-record
+    method: GET
+    description: "What the weather was on a given date: high, low, rainfall, for checking a claim or a forecast. Source: archive-api.open-meteo.com."
+    intents: [WEATHER_FORECAST_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: "City or place name, or latitude,longitude"
+          - name: date
+            type: string
+            intents: ["*"]
+            description: "Date, YYYY-MM-DD"
+semantics:
+  signal_mapping:
+    label_field: temp_max_c
+  supported_intents:
+    - WEATHER_FORECAST_VERIFY_GENERAL

@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-token-supply
+protocol: generic
+name: "Wharfinger Token Total Supply"
+description: "Current total supply of an ERC-20 token, decimals applied, read from the contract. Source: public JSON-RPC (totalSupply)."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /token-supply
+    external_path: /api/m/token-supply
+    method: GET
+    description: "Current total supply of an ERC-20 token, decimals applied, read from the contract. Source: public JSON-RPC (totalSupply)."
+    intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol or contract address, and its chain"
+semantics:
+  signal_mapping:
+    label_field: total_supply
+  supported_intents:
+    - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL

@@ -1,0 +1,33 @@
+version: "1"
+kind: miner
+slug: wharfinger-url-guard
+protocol: generic
+name: "Wharfinger URL Safety Verdict"
+description: "Is this URL safe: live phishing feed, redirect chain, TLS validity and look-alike patterns, with every reason listed. Source: openphish.com feed, live request, TLS handshake."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /url-guard
+    external_path: /api/m/url-guard
+    method: GET
+    description: "Is this URL safe: live phishing feed, redirect chain, TLS validity and look-alike patterns, with every reason listed. Source: openphish.com feed, live request, TLS handshake."
+    intents: [URL_SCAN_VERDICT, URL_SAFE_GENERAL]
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents: ["*"]
+            description: "The URL"
+semantics:
+  signal_mapping:
+    label_field: safe
+  supported_intents:
+    - URL_SCAN_VERDICT
+    - URL_SAFE_GENERAL

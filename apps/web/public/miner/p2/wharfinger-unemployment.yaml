@@ -1,0 +1,41 @@
+version: "1"
+kind: miner
+slug: wharfinger-unemployment
+protocol: generic
+name: "Wharfinger World Bank Unemployment"
+description: "Unemployment rate, percent of the labour force, from World Bank indicator SL.UEM.TOTL.ZS. Source: api.worldbank.org."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /unemployment
+    external_path: /api/m/unemployment
+    method: GET
+    description: "Unemployment rate, percent of the labour force, from World Bank indicator SL.UEM.TOTL.ZS. Source: api.worldbank.org."
+    intents: [MACRO_ECONOMIC_INDICATOR_GENERAL]
+    params:
+      query:
+        required:
+          - name: country
+            type: string
+            intents: ["*"]
+            description: "Country name or ISO code"
+        optional:
+          - name: indicator
+            type: string
+            intents: ["*"]
+            description: "unemployment rate"
+          - name: year
+            type: integer
+            intents: ["*"]
+            description: "Year; latest when absent"
+semantics:
+  signal_mapping:
+    label_field: rate_pct
+  supported_intents:
+    - MACRO_ECONOMIC_INDICATOR_GENERAL

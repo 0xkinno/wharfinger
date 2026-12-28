@@ -1,0 +1,37 @@
+version: "1"
+kind: miner
+slug: wharfinger-vat-check
+protocol: generic
+name: "Wharfinger EU VAT Number Check"
+description: "Whether an EU VAT number is registered, with the registered name and address, from the European Commission VIES service. Source: ec.europa.eu VIES."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /vat-check
+    external_path: /api/m/vat-check
+    method: GET
+    description: "Whether an EU VAT number is registered, with the registered name and address, from the European Commission VIES service. Source: ec.europa.eu VIES."
+    intents: [VENDOR_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: vat_number
+            type: string
+            intents: ["*"]
+            description: "VAT number with country prefix, e.g. IE6388047V"
+        optional:
+          - name: vendor
+            type: string
+            intents: ["*"]
+            description: "Vendor name"
+semantics:
+  signal_mapping:
+    label_field: valid
+  supported_intents:
+    - VENDOR_VERIFY_GENERAL

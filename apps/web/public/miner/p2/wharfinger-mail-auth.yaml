@@ -1,0 +1,37 @@
+version: "1"
+kind: miner
+slug: wharfinger-mail-auth
+protocol: generic
+name: "Wharfinger Email Spoofing Posture"
+description: "SPF, DMARC and MX records of a domain with a plain reading of how easily its mail can be spoofed. Source: dns.google."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /mail-auth
+    external_path: /api/m/mail-auth
+    method: GET
+    description: "SPF, DMARC and MX records of a domain with a plain reading of how easily its mail can be spoofed. Source: dns.google."
+    intents: [EMAIL_SECURITY_GENERAL]
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "Domain name"
+        optional:
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "spf, dmarc or mx"
+semantics:
+  signal_mapping:
+    label_field: lookup_ok
+  supported_intents:
+    - EMAIL_SECURITY_GENERAL

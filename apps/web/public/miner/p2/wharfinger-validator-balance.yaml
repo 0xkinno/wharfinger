@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-validator-balance
+protocol: generic
+name: "Wharfinger Beacon Validator State"
+description: "Effective balance and status of an Ethereum beacon chain validator. Source: ethereum-beacon-api.publicnode.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /validator-balance
+    external_path: /api/m/validator-balance
+    method: GET
+    description: "Effective balance and status of an Ethereum beacon chain validator. Source: ethereum-beacon-api.publicnode.com."
+    intents: [VALIDATOR_PERFORMANCE_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: validator_index
+            type: integer
+            intents: ["*"]
+            description: "Validator index"
+semantics:
+  signal_mapping:
+    label_field: effective_balance
+  supported_intents:
+    - VALIDATOR_PERFORMANCE_VERIFY_GENERAL

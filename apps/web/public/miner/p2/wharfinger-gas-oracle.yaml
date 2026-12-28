@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-gas-oracle
+protocol: generic
+name: "Wharfinger EVM Gas Price"
+description: "Current gas price in gwei and the US dollar cost of a plain transfer, on seven EVM chains. Source: public JSON-RPC, Coinbase spot."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /gas-oracle
+    external_path: /api/m/gas-oracle
+    method: GET
+    description: "Current gas price in gwei and the US dollar cost of a plain transfer, on seven EVM chains. Source: public JSON-RPC, Coinbase spot."
+    intents: [GAS_PRICE_GENERAL]
+    params:
+      query:
+        required:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Blockchain network, e.g. ethereum"
+semantics:
+  signal_mapping:
+    label_field: gas_price_gwei
+  supported_intents:
+    - GAS_PRICE_GENERAL

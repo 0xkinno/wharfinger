@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-ip-locator
+protocol: generic
+name: "Wharfinger IP Geolocation"
+description: "Country, city, coordinates and network operator of an IP address or host. Source: ipwho.is."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /ip-locator
+    external_path: /api/m/ip-locator
+    method: GET
+    description: "Country, city, coordinates and network operator of an IP address or host. Source: ipwho.is."
+    intents: [IP_GEOLOCATION_GENERAL]
+    params:
+      query:
+        required:
+          - name: ip
+            type: string
+            intents: ["*"]
+            description: "IPv4 or IPv6 address, or a host name"
+semantics:
+  signal_mapping:
+    label_field: latitude
+  supported_intents:
+    - IP_GEOLOCATION_GENERAL

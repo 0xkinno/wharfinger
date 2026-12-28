@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-paper-search
+protocol: generic
+name: "Wharfinger Scholarly Paper Search"
+description: "Papers on a topic with titles, DOIs, years and citation counts from OpenAlex. Source: api.openalex.org."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /paper-search
+    external_path: /api/m/paper-search
+    method: GET
+    description: "Papers on a topic with titles, DOIs, years and citation counts from OpenAlex. Source: api.openalex.org."
+    intents: [ACADEMIC_SEARCH_GENERAL]
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Topic or question"
+semantics:
+  signal_mapping:
+    label_field: total_matches
+  supported_intents:
+    - ACADEMIC_SEARCH_GENERAL

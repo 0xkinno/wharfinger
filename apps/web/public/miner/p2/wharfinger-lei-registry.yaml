@@ -1,0 +1,37 @@
+version: "1"
+kind: miner
+slug: wharfinger-lei-registry
+protocol: generic
+name: "Wharfinger Company Registry by LEI"
+description: "Legal name, registration number, status and address of a company from the global LEI register. Source: api.gleif.org."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /lei-registry
+    external_path: /api/m/lei-registry
+    method: GET
+    description: "Legal name, registration number, status and address of a company from the global LEI register. Source: api.gleif.org."
+    intents: [CORPORATE_REGISTRY_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: company
+            type: string
+            intents: ["*"]
+            description: "Company legal name or LEI"
+        optional:
+          - name: jurisdiction
+            type: string
+            intents: ["*"]
+            description: "Two letter country code"
+semantics:
+  signal_mapping:
+    label_field: active
+  supported_intents:
+    - CORPORATE_REGISTRY_LOOKUP_GENERAL

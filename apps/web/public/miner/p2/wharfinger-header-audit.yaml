@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-header-audit
+protocol: generic
+name: "Wharfinger Web Security Header Review"
+description: "Reviews a site's transport security and browser protection headers from one live request. Source: live request, TLS handshake."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /header-audit
+    external_path: /api/m/header-audit
+    method: GET
+    description: "Reviews a site's transport security and browser protection headers from one live request. Source: live request, TLS handshake."
+    intents: [SECURITY_REVIEW_GENERAL]
+    params:
+      query:
+        required:
+          - name: target
+            type: string
+            intents: ["*"]
+            description: "Host or URL to review"
+semantics:
+  signal_mapping:
+    label_field: vulnerability_count
+  supported_intents:
+    - SECURITY_REVIEW_GENERAL

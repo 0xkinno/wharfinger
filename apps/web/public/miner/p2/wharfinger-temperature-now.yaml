@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-temperature-now
+protocol: generic
+name: "Wharfinger Current Temperature"
+description: "Air temperature right now for a place, from the Norwegian Meteorological Institute. Source: api.met.no, geocoding-api.open-meteo.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /temperature-now
+    external_path: /api/m/temperature-now
+    method: GET
+    description: "Air temperature right now for a place, from the Norwegian Meteorological Institute. Source: api.met.no, geocoding-api.open-meteo.com."
+    intents: [WEATHER_CHECK_TEMPERATURE]
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: "City or place name, or latitude,longitude"
+semantics:
+  signal_mapping:
+    label_field: temperature_c
+  supported_intents:
+    - WEATHER_CHECK_TEMPERATURE

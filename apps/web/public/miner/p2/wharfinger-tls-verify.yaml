@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-tls-verify
+protocol: generic
+name: "Wharfinger TLS Certificate Check"
+description: "A live TLS handshake: chain trust, host name match, issuer and expiry. Source: direct TLS handshake."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /tls-verify
+    external_path: /api/m/tls-verify
+    method: GET
+    description: "A live TLS handshake: chain trust, host name match, issuer and expiry. Source: direct TLS handshake."
+    intents: [SSL_VERIFICATION_CERT]
+    params:
+      query:
+        required:
+          - name: host
+            type: string
+            intents: ["*"]
+            description: "Host name, e.g. example.com"
+semantics:
+  signal_mapping:
+    label_field: certificate_valid
+  supported_intents:
+    - SSL_VERIFICATION_CERT

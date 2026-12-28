@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-btc-hashprice
+protocol: generic
+name: "Wharfinger Bitcoin Hashprice"
+description: "Bitcoin hashprice at a block height, in satoshis per PH/s per day, from block difficulty, subsidy and fees. Source: mempool.space."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /btc-hashprice
+    external_path: /api/m/btc-hashprice
+    method: GET
+    description: "Bitcoin hashprice at a block height, in satoshis per PH/s per day, from block difficulty, subsidy and fees. Source: mempool.space."
+    intents: [MINING_HASHPRICE_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: block_height
+            type: integer
+            intents: ["*"]
+            description: "Bitcoin block height"
+semantics:
+  signal_mapping:
+    label_field: hashprice_sats_per_ph_day
+  supported_intents:
+    - MINING_HASHPRICE_VERIFY_GENERAL

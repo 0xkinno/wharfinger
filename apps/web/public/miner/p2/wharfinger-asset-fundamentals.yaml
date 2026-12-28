@@ -1,0 +1,32 @@
+version: "1"
+kind: miner
+slug: wharfinger-asset-fundamentals
+protocol: generic
+name: "Wharfinger Crypto Asset Market Data"
+description: "Market capitalisation, 24 hour volume and supply for a crypto asset. Source: api.coinpaprika.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /asset-fundamentals
+    external_path: /api/m/asset-fundamentals
+    method: GET
+    description: "Market capitalisation, 24 hour volume and supply for a crypto asset. Source: api.coinpaprika.com."
+    intents: [FINANCIAL_DATA_GENERAL]
+    params:
+      query:
+        required:
+          - name: asset
+            type: string
+            intents: ["*"]
+            description: "Asset symbol or name, e.g. BTC"
+semantics:
+  signal_mapping:
+    label_field: market_cap_usd
+  supported_intents:
+    - FINANCIAL_DATA_GENERAL
