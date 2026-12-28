@@ -30,3 +30,6 @@ semantics:
     label_field: hashprice_sats_per_ph_day
   supported_intents:
     - MINING_HASHPRICE_VERIFY_GENERAL
+input_schema: {"type":"object","required":["block_height"],"properties":{"block_height":{"type":"integer","description":"Bitcoin block height"}}}
+output_schema: {"type":"object","properties":{"block_height":{"type":"number"},"hashprice_sats_per_ph_day":{"type":"number"},"hashrate_eh_s":{"type":"number"},"hashprice_usd_per_ph_day":{"type":"number"},"method":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"MINING_HASHPRICE_VERIFY_GENERAL":{"endpoint":"/btc-hashprice","input":{"block_height":{"from":"block_height","how":"Bitcoin block height"}},"output":{"hashprice_sats_per_ph_day":{"path":"hashprice_sats_per_ph_day"},"block_height":{"path":"block_height"},"hashrate_eh_s":{"path":"hashrate_eh_s"},"hashprice_usd_per_ph_day":{"path":"hashprice_usd_per_ph_day"}}}}

@@ -14,6 +14,7 @@ const account = privateKeyToAccount(key);
 const pub = createPublicClient({ chain: sepolia, transport: http(RPC) }), wallet = createWalletClient({ account, chain: sepolia, transport: http(RPC) });
 const abi = parseAbi([
   "function registerMiner(string,bytes32,address,uint256,string[]) returns (uint256)",
+  "function updateMiner(uint256,string,bytes32,address,uint256,string[]) returns (uint256)",
   "function quoteMinerBond(uint256) view returns (uint256,uint256)",
   "function approve(address,uint256) returns (bool)", "function mint(address,uint256)",
   "function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)",
@@ -42,6 +43,23 @@ if (dry) { console.log("dry run: every YAML is live and matches its hash"); proc
 const usdc = await pub.readContract({ address: USDC, abi, functionName: "balanceOf", args: [account.address] });
 if (usdc < bond) { console.log("minting test USDC"); await send(USDC, "mint", [account.address, bond - usdc + 1_000_000n]); }
 if ((await pub.readContract({ address: USDC, abi, functionName: "allowance", args: [account.address, DIAMOND] })) < bond) await send(USDC, "approve", [DIAMOND, bond + 1_000_000n]);
+// --update re-submits registrations the node rejected, on the same ids, with the YAML the site serves now.
+if (process.argv.includes("--update")) {
+  for (const m of manifest.filter((m) => done[m.slug] && (!only || only.includes(m.slug)))) {
+    const reg = await (await fetch(`${NODE}/engine/validator/v1/miners/${m.slug}`)).json().catch(() => null);
+    const r = reg?.miner;
+    if (!r || r.ActivationStatus !== "rejected") { console.log(`keep ${m.slug}: ${r?.ActivationStatus ?? "not processed yet"}`); continue; }
+    const served = Buffer.from(await (await fetch(m.yaml_url, { cache: "no-store" })).arrayBuffer());
+    if ("0x" + createHash("sha256").update(served).digest("hex") !== m.yaml_hash) throw new Error(`${m.slug}: deploy first`);
+    if (r.YamlHash.replace(/^0x/, "") === m.yaml_hash.slice(2)) { console.log(`keep ${m.slug}: rejected with this same YAML`); continue; }
+    try {
+      const tx = await send(DIAMOND, "updateMiner", [BigInt(r.RegistrationID), m.yaml_url, m.yaml_hash, account.address, 10_000n, m.intents]);
+      done[m.slug] = { ...done[m.slug], registrationId: r.RegistrationID, updateTx: tx, at: new Date().toISOString() }; writeFileSync(file, JSON.stringify(done, null, 2) + "\n");
+      console.log(`updated ${m.slug} ${tx}`);
+    } catch (e) { console.log(`FAILED ${m.slug}: ${e.shortMessage ?? e.message}`); }
+  }
+  process.exit(0);
+}
 for (const m of todo) {
   const live = await (await fetch(`${NODE}/engine/validator/v1/miners/${m.slug}`)).text();
   if (!/not found/i.test(live)) { console.log(`skip ${m.slug}: the slug is already known to the node`); continue; }

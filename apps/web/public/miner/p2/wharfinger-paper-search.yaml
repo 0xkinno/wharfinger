@@ -30,3 +30,6 @@ semantics:
     label_field: total_matches
   supported_intents:
     - ACADEMIC_SEARCH_GENERAL
+input_schema: {"type":"object","required":["query"],"properties":{"query":{"type":"string","description":"Topic or question"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"paper_titles":{"type":"array"},"dois":{"type":"array"},"total_matches":{"type":"number"},"brief":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"ACADEMIC_SEARCH_GENERAL":{"endpoint":"/paper-search","input":{"query":{"from":"query","how":"Topic or question"}},"output":{"answer":{"path":"answer"},"paper_titles":{"path":"paper_titles"},"dois":{"path":"dois"},"total_matches":{"path":"total_matches"},"brief":{"path":"brief"}}}}

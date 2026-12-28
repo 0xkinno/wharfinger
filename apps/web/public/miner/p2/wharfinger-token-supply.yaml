@@ -30,3 +30,6 @@ semantics:
     label_field: total_supply
   supported_intents:
     - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+input_schema: {"type":"object","required":["token"],"properties":{"token":{"type":"string","description":"Token symbol or contract address, and its chain"}}}
+output_schema: {"type":"object","properties":{"token":{"type":"string"},"token_address":{"type":"string"},"chain":{"type":"string"},"total_supply":{"type":"number"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL":{"endpoint":"/token-supply","input":{"token":{"from":"token","how":"Token symbol or contract address, and its chain"}},"output":{"total_supply":{"path":"total_supply"}}}}

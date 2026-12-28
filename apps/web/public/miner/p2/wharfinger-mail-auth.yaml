@@ -35,3 +35,6 @@ semantics:
     label_field: lookup_ok
   supported_intents:
     - EMAIL_SECURITY_GENERAL
+input_schema: {"type":"object","required":["domain"],"properties":{"domain":{"type":"string","description":"Domain name"},"record_type":{"type":"string","description":"spf, dmarc or mx"}}}
+output_schema: {"type":"object","properties":{"domain":{"type":"string"},"lookup_ok":{"type":"boolean"},"spf":{"type":"string"},"dmarc":{"type":"string"},"dmarc_policy":{"type":"string"},"mx":{"type":"array"},"spoofing_risk":{"type":"string"},"checked_at":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"EMAIL_SECURITY_GENERAL":{"endpoint":"/mail-auth","input":{"domain":{"from":"domain","how":"Domain name"},"record_type":{"from":"record_type","how":"spf, dmarc or mx"}},"output":{"lookup_ok":{"path":"lookup_ok"}}}}

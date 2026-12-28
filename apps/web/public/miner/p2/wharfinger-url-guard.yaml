@@ -31,3 +31,6 @@ semantics:
   supported_intents:
     - URL_SCAN_VERDICT
     - URL_SAFE_GENERAL
+input_schema: {"type":"object","required":["url"],"properties":{"url":{"type":"string","description":"The URL"}}}
+output_schema: {"type":"object","properties":{"url":{"type":"string"},"safe":{"type":"boolean"},"verdict":{"type":"string"},"summary":{"type":"string"},"detections":{"type":"number"},"findings":{"type":"array"},"status":{"type":"number"},"final_url":{"type":"string"},"checked_at":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"URL_SCAN_VERDICT":{"endpoint":"/url-guard","input":{"url":{"from":"url","how":"The URL"}},"output":{"safe":{"path":"safe"}}},"URL_SAFE_GENERAL":{"endpoint":"/url-guard","input":{"url":{"from":"url","how":"The URL"}},"output":{"url":{"path":"url"},"verdict":{"path":"verdict"},"detections":{"path":"detections"},"summary":{"path":"summary"}}}}

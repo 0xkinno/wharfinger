@@ -34,3 +34,6 @@ semantics:
     label_field: has_record
   supported_intents:
     - DNS_RECORD_LOOKUP_GENERAL
+input_schema: {"type":"object","required":["name","record_type"],"properties":{"name":{"type":"string","description":"Domain name"},"record_type":{"type":"string","description":"A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR"}}}
+output_schema: {"type":"object","properties":{"name":{"type":"string"},"record_type":{"type":"string"},"has_record":{"type":"boolean"},"record_count":{"type":"number"},"records":{"type":"array"},"checked_at":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"DNS_RECORD_LOOKUP_GENERAL":{"endpoint":"/dns-records","input":{"name":{"from":"name","how":"Domain name"},"record_type":{"from":"record_type","how":"A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR"}},"output":{"has_record":{"path":"has_record"}}}}

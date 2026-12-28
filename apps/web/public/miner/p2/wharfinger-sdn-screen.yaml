@@ -30,3 +30,6 @@ semantics:
     label_field: matched
   supported_intents:
     - SANCTIONS_SCREENING_MATCH_GENERAL
+input_schema: {"type":"object","required":["name"],"properties":{"name":{"type":"string","description":"Person, company or vessel name"}}}
+output_schema: {"type":"object","properties":{"name":{"type":"string"},"matched":{"type":"boolean"},"matches":{"type":"array"},"lists":{"type":"array"},"match_score":{"type":"number"},"programs":{"type":"array"},"screened_at":{"type":"string"},"scope":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"SANCTIONS_SCREENING_MATCH_GENERAL":{"endpoint":"/sdn-screen","input":{"name":{"from":"name","how":"Person, company or vessel name"}},"output":{"name":{"path":"name"},"matched":{"path":"matched"},"matches":{"path":"matches"},"lists":{"path":"lists"},"match_score":{"path":"match_score"}}}}

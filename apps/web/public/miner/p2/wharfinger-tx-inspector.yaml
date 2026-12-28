@@ -35,3 +35,6 @@ semantics:
     label_field: block_number
   supported_intents:
     - ONCHAIN_TX_LOOKUP_GENERAL
+input_schema: {"type":"object","required":["tx_hash"],"properties":{"tx_hash":{"type":"string","description":"Transaction hash"},"chain":{"type":"string","description":"Chain, default ethereum"}}}
+output_schema: {"type":"object","properties":{"tx_hash":{"type":"string"},"chain":{"type":"string"},"status":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"},"block_number":{"type":"number"},"value_eth":{"type":"number"},"source":{"type":"string"}}}
+intent_mapping: {"ONCHAIN_TX_LOOKUP_GENERAL":{"endpoint":"/tx-inspector","input":{"tx_hash":{"from":"tx_hash","how":"Transaction hash"},"chain":{"from":"chain","how":"Chain, default ethereum"}},"output":{"tx_hash":{"path":"tx_hash"},"status":{"path":"status"},"from":{"path":"from"},"to":{"path":"to"},"block_number":{"path":"block_number"},"value_eth":{"path":"value_eth"}}}}

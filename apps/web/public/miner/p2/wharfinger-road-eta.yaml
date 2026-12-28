@@ -34,3 +34,6 @@ semantics:
     label_field: duration
   supported_intents:
     - ROUTE_ETA_GENERAL
+input_schema: {"type":"object","required":["origin","destination"],"properties":{"origin":{"type":"string","description":"Start place"},"destination":{"type":"string","description":"End place"}}}
+output_schema: {"type":"object","properties":{"origin":{"type":"string"},"destination":{"type":"string"},"duration":{"type":"number"},"duration_text":{"type":"string"},"duration_minutes":{"type":"number"},"distance_km":{"type":"number"},"note":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"ROUTE_ETA_GENERAL":{"endpoint":"/road-eta","input":{"origin":{"from":"origin","how":"Start place"},"destination":{"from":"destination","how":"End place"}},"output":{"duration":{"path":"duration"}}}}

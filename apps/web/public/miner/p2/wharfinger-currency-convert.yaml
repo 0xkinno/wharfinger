@@ -39,3 +39,6 @@ semantics:
     label_field: converted_amount
   supported_intents:
     - CURRENCY_EXCHANGE_CONVERT
+input_schema: {"type":"object","required":["from_currency","to_currency"],"properties":{"from_currency":{"type":"string","description":"Currency code to convert from, e.g. USD"},"to_currency":{"type":"string","description":"Currency code to convert into, e.g. EUR"},"amount":{"type":"number","description":"Amount in the source currency"}}}
+output_schema: {"type":"object","properties":{"from_currency":{"type":"string"},"to_currency":{"type":"string"},"amount":{"type":"number"},"rate":{"type":"number"},"converted_amount":{"type":"number"},"reference_date":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"CURRENCY_EXCHANGE_CONVERT":{"endpoint":"/currency-convert","input":{"from_currency":{"from":"from_currency","how":"Currency code to convert from, e.g. USD"},"to_currency":{"from":"to_currency","how":"Currency code to convert into, e.g. EUR"},"amount":{"from":"amount","how":"Amount in the source currency"}},"output":{"converted_amount":{"path":"converted_amount"}}}}

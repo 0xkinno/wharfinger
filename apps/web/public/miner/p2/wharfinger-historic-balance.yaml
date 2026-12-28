@@ -43,3 +43,6 @@ semantics:
     label_field: balance_gwei
   supported_intents:
     - ONCHAIN_METRIC_VERIFY_GENERAL
+input_schema: {"type":"object","required":["address","block"],"properties":{"address":{"type":"string","description":"Wallet address"},"block":{"type":"integer","description":"Block number to read the balance at"},"chain":{"type":"string","description":"ethereum, polygon or arbitrum"},"metric":{"type":"string","description":"balance"}}}
+output_schema: {"type":"object","properties":{"address":{"type":"string"},"block":{"type":"string"},"chain":{"type":"string"},"balance_gwei":{"type":"number"},"tx_count":{"type":"number"},"source":{"type":"string"}}}
+intent_mapping: {"ONCHAIN_METRIC_VERIFY_GENERAL":{"endpoint":"/historic-balance","input":{"address":{"from":"address","how":"Wallet address"},"block":{"from":"block","how":"Block number to read the balance at"},"chain":{"from":"chain","how":"ethereum, polygon or arbitrum"},"metric":{"from":"metric","how":"balance"}},"output":{"balance_gwei":{"path":"balance_gwei"},"address":{"path":"address"},"block":{"path":"block"},"chain":{"path":"chain"},"tx_count":{"path":"tx_count"}}}}

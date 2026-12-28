@@ -34,3 +34,6 @@ semantics:
     label_field: temp_max_c
   supported_intents:
     - WEATHER_FORECAST_VERIFY_GENERAL
+input_schema: {"type":"object","required":["location","date"],"properties":{"location":{"type":"string","description":"City or place name, or latitude,longitude"},"date":{"type":"string","description":"Date, YYYY-MM-DD"}}}
+output_schema: {"type":"object","properties":{"location":{"type":"string"},"date":{"type":"string"},"temp_max_c":{"type":"number"},"temp_min_c":{"type":"number"},"precipitation_mm":{"type":"number"},"condition":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"WEATHER_FORECAST_VERIFY_GENERAL":{"endpoint":"/weather-record","input":{"location":{"from":"location","how":"City or place name, or latitude,longitude"},"date":{"from":"date","how":"Date, YYYY-MM-DD"}},"output":{"location":{"path":"location"},"date":{"path":"date"},"temp_max_c":{"path":"temp_max_c"},"temp_min_c":{"path":"temp_min_c"},"precipitation_mm":{"path":"precipitation_mm"},"condition":{"path":"condition"}}}}

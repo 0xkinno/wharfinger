@@ -30,3 +30,6 @@ semantics:
     label_field: gas_price_gwei
   supported_intents:
     - GAS_PRICE_GENERAL
+input_schema: {"type":"object","required":["chain"],"properties":{"chain":{"type":"string","description":"Blockchain network, e.g. ethereum"}}}
+output_schema: {"type":"object","properties":{"chain":{"type":"string"},"gas_price_gwei":{"type":"number"},"transfer_fee_usd":{"type":"number"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"GAS_PRICE_GENERAL":{"endpoint":"/gas-oracle","input":{"chain":{"from":"chain","how":"Blockchain network, e.g. ethereum"}},"output":{"chain":{"path":"chain"},"gas_price_gwei":{"path":"gas_price_gwei"},"transfer_fee_usd":{"path":"transfer_fee_usd"},"as_of":{"path":"as_of"}}}}

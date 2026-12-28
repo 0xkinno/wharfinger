@@ -30,3 +30,6 @@ semantics:
     label_field: amount_out
   supported_intents:
     - OPTIMAL_EXECUTION_ROUTE_GENERAL
+input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"ETH/USDC"}}}
+output_schema: {"type":"object","properties":{"pair":{"type":"string"},"amount_out":{"type":"number"},"amount_out_usdc":{"type":"number"},"route":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"OPTIMAL_EXECUTION_ROUTE_GENERAL":{"endpoint":"/swap-quote","input":{"pair":{"from":"pair","how":"ETH/USDC"}},"output":{"amount_out":{"path":"amount_out"}}}}

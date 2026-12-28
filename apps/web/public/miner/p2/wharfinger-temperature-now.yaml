@@ -30,3 +30,6 @@ semantics:
     label_field: temperature_c
   supported_intents:
     - WEATHER_CHECK_TEMPERATURE
+input_schema: {"type":"object","required":["location"],"properties":{"location":{"type":"string","description":"City or place name, or latitude,longitude"}}}
+output_schema: {"type":"object","properties":{"location":{"type":"string"},"temperature_c":{"type":"number"},"observed_at":{"type":"string"},"latitude":{"type":"number"},"longitude":{"type":"number"},"source":{"type":"string"}}}
+intent_mapping: {"WEATHER_CHECK_TEMPERATURE":{"endpoint":"/temperature-now","input":{"location":{"from":"location","how":"City or place name, or latitude,longitude"}},"output":{"temperature_c":{"path":"temperature_c"}}}}

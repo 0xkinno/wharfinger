@@ -31,3 +31,6 @@ semantics:
   supported_intents:
     - API_HEALTH_CHECK_GENERAL
     - SERVER_UPTIME_MONITOR_GENERAL
+input_schema: {"type":"object","required":["url"],"properties":{"url":{"type":"string","description":"URL or host to probe"}}}
+output_schema: {"type":"object","properties":{"url":{"type":"string"},"up":{"type":"boolean"},"healthy":{"type":"boolean"},"status":{"type":"number"},"latency_ms":{"type":"number"},"redirects":{"type":"number"},"checked_at":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"API_HEALTH_CHECK_GENERAL":{"endpoint":"/endpoint-health","input":{"url":{"how":"URL or host to probe"}},"output":{"url":{"path":"url"},"up":{"path":"up"},"healthy":{"path":"healthy"},"status":{"path":"status"}}},"SERVER_UPTIME_MONITOR_GENERAL":{"endpoint":"/endpoint-health","input":{"url":{"how":"URL or host to probe"}},"output":{"url":{"path":"url"},"up":{"path":"up"},"healthy":{"path":"healthy"},"status":{"path":"status"}}}}

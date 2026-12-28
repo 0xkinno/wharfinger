@@ -30,3 +30,6 @@ semantics:
     label_field: price_usd
   supported_intents:
     - CRYPTO_PRICE_USD
+input_schema: {"type":"object","required":["symbol"],"properties":{"symbol":{"type":"string","description":"Asset symbol, e.g. BTC"}}}
+output_schema: {"type":"object","properties":{"symbol":{"type":"string"},"price_usd":{"type":"number"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"CRYPTO_PRICE_USD":{"endpoint":"/crypto-spot","input":{"symbol":{"from":"symbol","how":"Asset symbol, e.g. BTC"}},"output":{"price_usd":{"path":"price_usd"}}}}

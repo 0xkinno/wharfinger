@@ -32,3 +32,6 @@ semantics:
     - FX_NOW_EUR
     - FX_NOW_CAD
     - FX_NOW_SEK
+input_schema: {"type":"object","required":["currency"],"properties":{"currency":{"type":"string","description":"Currency code quoted per US dollar, e.g. EUR"}}}
+output_schema: {"type":"object","properties":{"currency":{"type":"string"},"rate":{"type":"number"},"reference_date":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"FX_NOW_EUR":{"endpoint":"/fx-reference","input":{"currency":{"from":"currency","how":"Currency code quoted per US dollar, e.g. EUR"}},"output":{"rate":{"path":"rate"}}},"FX_NOW_CAD":{"endpoint":"/fx-reference","input":{"currency":{"from":"currency","how":"Currency code quoted per US dollar, e.g. EUR"}},"output":{"rate":{"path":"rate"}}},"FX_NOW_SEK":{"endpoint":"/fx-reference","input":{"currency":{"from":"currency","how":"Currency code quoted per US dollar, e.g. EUR"}},"output":{"rate":{"path":"rate"}}}}

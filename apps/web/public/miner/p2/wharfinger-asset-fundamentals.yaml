@@ -30,3 +30,6 @@ semantics:
     label_field: market_cap_usd
   supported_intents:
     - FINANCIAL_DATA_GENERAL
+input_schema: {"type":"object","required":["asset"],"properties":{"asset":{"type":"string","description":"Asset symbol or name, e.g. BTC"}}}
+output_schema: {"type":"object","properties":{"asset":{"type":"string"},"market_cap_usd":{"type":"number"},"volume_24h_usd":{"type":"number"},"metrics":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"FINANCIAL_DATA_GENERAL":{"endpoint":"/asset-fundamentals","input":{"asset":{"from":"asset","how":"Asset symbol or name, e.g. BTC"}},"output":{"asset":{"path":"asset"},"market_cap_usd":{"path":"market_cap_usd"},"volume_24h_usd":{"path":"volume_24h_usd"},"metrics":{"path":"metrics"},"as_of":{"path":"as_of"}}}}

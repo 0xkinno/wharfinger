@@ -35,3 +35,6 @@ semantics:
     label_field: valid
   supported_intents:
     - VENDOR_VERIFY_GENERAL
+input_schema: {"type":"object","required":["vat_number"],"properties":{"vat_number":{"type":"string","description":"VAT number with country prefix, e.g. IE6388047V"},"vendor":{"type":"string","description":"Vendor name"}}}
+output_schema: {"type":"object","properties":{"vendor":{"type":"string"},"vat_number":{"type":"string"},"valid":{"type":"boolean"},"registered_name":{"type":"string"},"registered_address":{"type":"string"},"name_matches_vendor":{"type":["string","number","null"]},"source":{"type":"string"}}}
+intent_mapping: {"VENDOR_VERIFY_GENERAL":{"endpoint":"/vat-check","input":{"vat_number":{"from":"vat_number","how":"VAT number with country prefix, e.g. IE6388047V"},"vendor":{"from":"vendor","how":"Vendor name"}},"output":{"vendor":{"path":"vendor"},"vat_number":{"path":"vat_number"},"valid":{"path":"valid"},"registered_name":{"path":"registered_name"},"registered_address":{"path":"registered_address"}}}}

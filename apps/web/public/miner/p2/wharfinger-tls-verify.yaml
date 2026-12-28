@@ -30,3 +30,6 @@ semantics:
     label_field: certificate_valid
   supported_intents:
     - SSL_VERIFICATION_CERT
+input_schema: {"type":"object","required":["host"],"properties":{"host":{"type":"string","description":"Host name, e.g. example.com"}}}
+output_schema: {"type":"object","properties":{"host":{"type":"string"},"certificate_valid":{"type":"boolean"},"reason":{"type":"string"},"issuer":{"type":"string"},"subject":{"type":"string"},"valid_from":{"type":"string"},"valid_to":{"type":"string"},"days_remaining":{"type":"number"},"protocol":{"type":"string"},"checked_at":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"SSL_VERIFICATION_CERT":{"endpoint":"/tls-verify","input":{"host":{"from":"host","how":"Host name, e.g. example.com"}},"output":{"certificate_valid":{"path":"certificate_valid"}}}}

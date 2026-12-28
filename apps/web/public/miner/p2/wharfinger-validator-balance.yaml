@@ -30,3 +30,6 @@ semantics:
     label_field: effective_balance
   supported_intents:
     - VALIDATOR_PERFORMANCE_VERIFY_GENERAL
+input_schema: {"type":"object","required":["validator_index"],"properties":{"validator_index":{"type":"integer","description":"Validator index"}}}
+output_schema: {"type":"object","properties":{"validator_index":{"type":"number"},"effective_balance":{"type":"number"},"balance_gwei":{"type":"number"},"status":{"type":"string"},"slashed":{"type":"boolean"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"VALIDATOR_PERFORMANCE_VERIFY_GENERAL":{"endpoint":"/validator-balance","input":{"validator_index":{"from":"validator_index","how":"Validator index"}},"output":{"effective_balance":{"path":"effective_balance"}}}}
