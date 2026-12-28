@@ -11,6 +11,7 @@ async function handle(req: Request, slug: string) {
   // A bare health probe with no parameters is answered with the capability's sample, clearly marked.
   const sample = Object.keys(args).length === 0;
   const r = await answer(cap, sample ? cap.sample : args);
+  if (!sample) console.log("ask", slug, JSON.stringify(args).slice(0, 400), r.status, r.body.found === false ? "no-data" : "answered");
   return Response.json(sample ? { ...r.body, sample_request: cap.sample } : r.body, { status: r.status });
 }
 type Ctx = { params: Promise<{ cap: string }> };
