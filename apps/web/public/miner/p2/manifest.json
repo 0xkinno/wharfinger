@@ -249,7 +249,7 @@
       "AIR_QUALITY_INDEX_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-air-watch.yaml",
-    "yaml_hash": "0x9e6348807536b56599aa88f0c2cddf0fadaf99b4083f3cdf1c1ebb3dbfcef779"
+    "yaml_hash": "0x2498f35477924db2aac97849906e7417e18803c300bb6f8c6f971a9d5c39cb54"
   },
   {
     "slug": "wharfinger-road-eta",
