@@ -66,9 +66,10 @@ export const MARKETS: Cap[] = [
     label: "supply_apy", sample: { project: "aave-v3", symbol: "USDC", chain: "Ethereum" }, source: "yields.llama.fi",
     async run(a) { const pr = need(a, "project").toLowerCase().replace(/\s+/g, "-"), sym = need(a, "symbol").toUpperCase(), ch = (a.chain ?? "Ethereum").toLowerCase();
       const j = await http("https://yields.llama.fi/pools", { ttl: 900_000 });
-      const m = (j.data as any[]).filter((p) => (p.project === pr || p.project.startsWith(pr)) && p.symbol.toUpperCase() === sym && p.chain.toLowerCase() === ch).sort((x, y) => y.tvlUsd - x.tvlUsd)[0];
+      const pool = (j.data as any[]).filter((p) => (p.project === pr || p.project.startsWith(pr)) && p.chain.toLowerCase() === ch).sort((x, y) => y.tvlUsd - x.tvlUsd);
+      const m = pool.find((p) => p.symbol.toUpperCase() === sym) ?? pool.find((p) => [`W${sym}`, `ST${sym}`, `WST${sym}`].includes(p.symbol.toUpperCase())) ?? pool.find((p) => p.symbol.toUpperCase().split("-").includes(sym));
       if (!m) throw new NoData(`no pool for ${a.project} ${sym} on ${ch}`);
-      return { project: m.project, symbol: m.symbol, chain: m.chain, supply_apy: round(m.apyBase ?? m.apy, 4), reward_apy: m.apyReward, tvl_usd: m.tvlUsd, as_of: now() }; } },
+      return { answer: `The supply APY for ${m.symbol} on ${m.project} (${m.chain}) is ${round(m.apyBase ?? m.apy, 4)}%.`, project: m.project, symbol: m.symbol, chain: m.chain, supply_apy: round(m.apyBase ?? m.apy, 4), reward_apy: m.apyReward, tvl_usd: m.tvlUsd, as_of: now() }; } },
   { slug: "dex-liquidity", intents: ["LIQUIDITY_DEPTH_VERIFY_GENERAL"], title: "DEX Pool Liquidity", about: "Total US dollar liquidity of a DEX pool, by address or pair name, from DexScreener.",
     params: [{ name: "pool", desc: "Pool address, or pair such as WETH/USDC", required: true }, { name: "chain", desc: "Chain of the pool", required: true }], label: "liquidity_usd", sample: { pool: "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640", chain: "ethereum" }, source: "api.dexscreener.com",
     async run(a) { const pool = need(a, "pool"), ch = chainOf(a.chain).name; const addr = pool.match(/0x[0-9a-fA-F]{40,64}/)?.[0];
@@ -78,7 +79,8 @@ export const MARKETS: Cap[] = [
       return { pool: `${p.baseToken.symbol}/${p.quoteToken.symbol}`, pool_address: p.pairAddress, chain: ch, dex: p.dexId, liquidity_usd: p.liquidity?.usd, as_of: now() }; } },
   { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "ETH to USDC Best Route", about: "Best Uniswap v3 quote for selling exactly 1 ETH for USDC on Ethereum, quoted on chain across every fee tier.",
     params: [{ name: "pair", desc: "ETH/USDC", required: true }], label: "amount_out", sample: { pair: "ETH/USDC" }, source: "Uniswap v3 QuoterV2 via public RPC",
-    async run(a) { const pad = (h: string) => h.replace(/^0x/, "").padStart(64, "0"); let best = 0n, fee = 0;
+    async run(a) { if (a.pair && !/^\s*w?eth\s*(\/|-|to)\s*usdc\s*$/i.test(a.pair)) throw new NoData(`this provider routes ETH to USDC only, not ${a.pair}`);
+      const pad = (h: string) => h.replace(/^0x/, "").padStart(64, "0"); let best = 0n, fee = 0;
       for (const f of [100, 500, 3000, 10000]) {
         const data = "0xc6a5026a" + pad("0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2") + pad("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48") + pad((10n ** 18n).toString(16)) + pad(f.toString(16)) + pad("0");
         try { const r = await rpc("ethereum", "eth_call", [{ to: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", data }, "latest"]); const out = BigInt(r.slice(0, 66)); if (out > best) { best = out; fee = f; } } catch { /* a tier with no pool reverts */ }

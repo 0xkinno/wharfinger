@@ -12,9 +12,12 @@ const TOKENS: Record<string, Record<string, string>> = {
   bsc: { USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", USDT: "0x55d398326f99059fF775485246999027B3197955" },
 };
 /** "USDC on base" or a bare contract address. */
-function token(text: string, chainHint?: string) {
+async function token(text: string, chainHint?: string) {
   const chain = chainOf(chainHint ?? (/\b(base|arbitrum|polygon|optimism|bsc|bnb|avalanche)\b/i.exec(text)?.[1] ?? "ethereum")).name;
-  const address = text.match(/0x[0-9a-fA-F]{40}/)?.[0] ?? Object.entries(TOKENS[chain] ?? {}).find(([s]) => text.toUpperCase().split(/[^A-Z0-9]+/).includes(s))?.[1];
+  const words = text.toUpperCase().split(/[^A-Z0-9]+/);
+  let address = text.match(/0x[0-9a-fA-F]{40}/)?.[0] ?? Object.entries(TOKENS[chain] ?? {}).find(([s]) => words.includes(s))?.[1];
+  if (!address) { const list = await http("https://tokens.uniswap.org", { ttl: 86_400_000 }); const id = chainOf(chain).id;
+    address = (list.tokens as any[]).find((t) => t.chainId === id && words.includes(t.symbol.toUpperCase()))?.address; }
   if (!address) throw new NoData(`unknown token ${text} on ${chain}; pass the contract address`);
   return { chain, address };
 }
@@ -29,15 +32,15 @@ export const CHAIN: Cap[] = [
       return { chain: c.name, gas_price_gwei: gwei, transfer_fee_usd: (gwei * 1e-9) * 21000 * (await usdPrice(c.price)), as_of: now() }; } },
   { slug: "token-supply", intents: ["TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"], title: "Token Total Supply", about: "Current total supply of an ERC-20 token, decimals applied, read from the contract.",
     params: [{ name: "token", desc: "Token symbol or contract address, and its chain", required: true }], label: "total_supply", sample: { token: "USDC on ethereum" }, source: "public JSON-RPC (totalSupply)",
-    async run(a) { const t = token(need(a, "token"), a.chain); const d = await decimalsOf(t.chain, t.address); const raw = BigInt(await call(t.chain, t.address, "0x18160ddd"));
-      return { token: await symbolOf(t.chain, t.address), token_address: t.address, chain: t.chain, total_supply: units(raw, d), as_of: now() }; } },
+    async run(a) { const t = await token(need(a, "token"), a.chain); const d = await decimalsOf(t.chain, t.address); const raw = BigInt(await call(t.chain, t.address, "0x18160ddd"));
+      const sym = await symbolOf(t.chain, t.address); return { answer: `The total supply of ${sym} on ${t.chain} is ${units(raw, d)} tokens.`, token: sym, token_address: t.address, chain: t.chain, total_supply: units(raw, d), as_of: now() }; } },
   { slug: "wallet-balance", intents: ["WALLET_BALANCE_CHECK_GENERAL"], title: "Wallet Balance", about: "Native coin or ERC-20 balance of an address on seven EVM chains.",
     params: [{ name: "address", desc: "Wallet address", required: true }, { name: "chain", desc: "Chain, default ethereum" }, { name: "token", desc: "Token symbol or contract; native coin when absent" }],
     label: "balance", sample: { address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", chain: "ethereum" }, source: "public JSON-RPC",
     async run(a) { const who = addrOf(need(a, "address")); const c = chainOf(a.chain);
-      if (a.token && !new RegExp(`^(${c.coin}|native)$`, "i").test(a.token.trim())) { const t = token(a.token, c.name); const d = await decimalsOf(t.chain, t.address); const raw = BigInt(await call(t.chain, t.address, "0x70a08231" + who.slice(2).padStart(64, "0")));
-        return { address: who, chain: c.name, balance: units(raw, d), token_symbol: await symbolOf(t.chain, t.address), as_of: now() }; }
-      return { address: who, chain: c.name, balance: units(BigInt(await rpc(c.name, "eth_getBalance", [who, "latest"])), 18), token_symbol: c.coin, as_of: now() }; } },
+      if (a.token && !new RegExp(`^(${c.coin}|native)$`, "i").test(a.token.trim())) { const t = await token(a.token, c.name); const d = await decimalsOf(t.chain, t.address); const raw = BigInt(await call(t.chain, t.address, "0x70a08231" + who.slice(2).padStart(64, "0")));
+        const sym = await symbolOf(t.chain, t.address); return { answer: `Address ${who} holds ${units(raw, d)} ${sym} on ${c.name}.`, address: who, chain: c.name, balance: units(raw, d), token_symbol: sym, as_of: now() }; }
+      const bal = units(BigInt(await rpc(c.name, "eth_getBalance", [who, "latest"])), 18); return { answer: `Address ${who} holds ${bal} ${c.coin} on ${c.name}.`, address: who, chain: c.name, balance: bal, token_symbol: c.coin, as_of: now() }; } },
   { slug: "tx-inspector", intents: ["ONCHAIN_TX_LOOKUP_GENERAL"], title: "Transaction Lookup", about: "Status, parties, block and value of an EVM transaction hash.",
     params: [{ name: "tx_hash", desc: "Transaction hash", required: true }, { name: "chain", desc: "Chain, default ethereum" }], label: "block_number",
     sample: { tx_hash: "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060", chain: "ethereum" }, source: "public JSON-RPC",
