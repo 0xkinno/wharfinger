@@ -40,5 +40,5 @@ semantics:
   supported_intents:
     - CRYPTO_YIELD_RATE_GENERAL
 input_schema: {"type":"object","required":["project","symbol"],"properties":{"project":{"type":"string","description":"Protocol, e.g. aave-v3"},"symbol":{"type":"string","description":"Asset, e.g. USDC"},"chain":{"type":"string","description":"Chain, e.g. Ethereum"}}}
-output_schema: {"type":"object","properties":{"project":{"type":"string"},"symbol":{"type":"string"},"chain":{"type":"string"},"supply_apy":{"type":"number"},"reward_apy":{"type":["string","number","null"]},"tvl_usd":{"type":"number"},"as_of":{"type":"string"},"source":{"type":"string"}}}
-intent_mapping: {"CRYPTO_YIELD_RATE_GENERAL":{"endpoint":"/defi-yields","input":{"project":{"from":"project","how":"Protocol, e.g. aave-v3"},"symbol":{"from":"symbol","how":"Asset, e.g. USDC"},"chain":{"from":"chain","how":"Chain, e.g. Ethereum"}},"output":{"supply_apy":{"path":"supply_apy"}}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"project":{"type":"string"},"symbol":{"type":"string"},"chain":{"type":"string"},"supply_apy":{"type":"number"},"reward_apy":{"type":["string","number","null"]},"tvl_usd":{"type":"number"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"CRYPTO_YIELD_RATE_GENERAL":{"endpoint":"/defi-yields","input":{"project":{"from":"project","how":"Protocol, e.g. aave-v3"},"symbol":{"from":"symbol","how":"Asset, e.g. USDC"},"chain":{"from":"chain","how":"Chain, e.g. Ethereum"}},"output":{"supply_apy":{"path":"supply_apy"},"answer":{"path":"answer"}}}}

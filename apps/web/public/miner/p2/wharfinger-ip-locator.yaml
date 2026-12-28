@@ -31,5 +31,5 @@ semantics:
   supported_intents:
     - IP_GEOLOCATION_GENERAL
 input_schema: {"type":"object","required":["ip"],"properties":{"ip":{"type":"string","description":"IPv4 or IPv6 address, or a host name"}}}
-output_schema: {"type":"object","properties":{"ip":{"type":"string"},"country":{"type":"string"},"city":{"type":"string"},"region":{"type":"string"},"latitude":{"type":"number"},"longitude":{"type":"number"},"isp":{"type":"string"},"asn":{"type":"number"},"source":{"type":"string"}}}
-intent_mapping: {"IP_GEOLOCATION_GENERAL":{"endpoint":"/ip-locator","input":{"ip":{"from":"ip","how":"IPv4 or IPv6 address, or a host name"}},"output":{"ip":{"path":"ip"},"country":{"path":"country"},"city":{"path":"city"},"latitude":{"path":"latitude"},"longitude":{"path":"longitude"},"isp":{"path":"isp"}}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"ip":{"type":"string"},"country":{"type":"string"},"city":{"type":"string"},"region":{"type":"string"},"latitude":{"type":"number"},"longitude":{"type":"number"},"isp":{"type":"string"},"asn":{"type":"number"},"source":{"type":"string"}}}
+intent_mapping: {"IP_GEOLOCATION_GENERAL":{"endpoint":"/ip-locator","input":{"ip":{"from":"ip","how":"IPv4 or IPv6 address, or a host name"}},"output":{"ip":{"path":"ip"},"country":{"path":"country"},"city":{"path":"city"},"latitude":{"path":"latitude"},"longitude":{"path":"longitude"},"isp":{"path":"isp"},"answer":{"path":"answer"}}}}

@@ -31,5 +31,5 @@ semantics:
   supported_intents:
     - AIR_QUALITY_INDEX_GENERAL
 input_schema: {"type":"object","required":["location"],"properties":{"location":{"type":"string","description":"City or place name, or latitude,longitude"}}}
-output_schema: {"type":"object","properties":{"location":{"type":"string"},"aqi":{"type":"number"},"category":{"type":"string"},"pm2_5":{"type":"number"},"pm10":{"type":"number"},"ozone":{"type":"number"},"nitrogen_dioxide":{"type":"number"},"observed_at":{"type":"string"},"source":{"type":"string"}}}
-intent_mapping: {"AIR_QUALITY_INDEX_GENERAL":{"endpoint":"/air-watch","input":{"location":{"how":"City or place name, or latitude,longitude"}},"output":{"location":{"path":"location"},"aqi":{"path":"aqi"},"category":{"path":"category"},"pm2_5":{"path":"pm2_5"}}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"location":{"type":"string"},"aqi":{"type":"number"},"category":{"type":"string"},"pm2_5":{"type":"number"},"pm10":{"type":"number"},"ozone":{"type":"number"},"nitrogen_dioxide":{"type":"number"},"observed_at":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"AIR_QUALITY_INDEX_GENERAL":{"endpoint":"/air-watch","input":{"location":{"how":"City or place name, or latitude,longitude"}},"output":{"answer":{"path":"answer"},"location":{"path":"location"},"aqi":{"path":"aqi"},"category":{"path":"category"}}}}
