@@ -22,6 +22,11 @@ export function nameScore(query: string, listed: string) {
   return 0;
 }
 const csvRow = (line: string) => [...line.matchAll(/("([^"]|"")*"|[^,]*)(,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
+async function sdnByAddress(address: string) {
+  const main: string = await http("https://www.treasury.gov/ofac/downloads/sdn.csv", { as: "text", ttl: 21_600_000 });
+  const k = address.toLowerCase(); const hit = main.split(/\r?\n/).find((l) => l.toLowerCase().includes(k));
+  return hit ? csvRow(hit)[1] : null;
+}
 async function ofac() {
   const [main, alt] = await Promise.all([http("https://www.treasury.gov/ofac/downloads/sdn.csv", { as: "text", ttl: 21_600_000 }), http("https://www.treasury.gov/ofac/downloads/alt.csv", { as: "text", ttl: 21_600_000 }).catch(() => "")]);
   const names: { id: string; name: string; program?: string }[] = [];
@@ -65,7 +70,12 @@ export const WORLD: Cap[] = [
       const min = Math.round(r.duration / 60); return { origin: o.name, destination: d.name, duration: Math.round(r.duration), duration_text: `${Math.floor(min / 60)} h ${min % 60} min`, duration_minutes: min, distance_km: round(r.distance / 1000, 1), note: "free-flow driving, without live traffic" }; } },
   { slug: "paper-search", intents: ["ACADEMIC_SEARCH_GENERAL"], title: "Scholarly Paper Search", about: "Papers on a topic with titles, DOIs, years and citation counts from OpenAlex.",
     params: [{ name: "query", desc: "Topic or question", required: true }], label: "total_matches", sample: { query: "CRISPR base editing" }, source: "api.openalex.org",
-    async run(a) { const j = await http(`https://api.openalex.org/works?per-page=6&search=${encodeURIComponent(need(a, "query").slice(0, 200))}`, { ttl: 3_600_000 }); const w: any[] = j.results ?? [];
+    async run(a) { const doi = a.query?.match(/10\.\d{4,9}\/[^\s"'<>]+[^\s"'<>.,?)]/)?.[0];
+      if (doi) { const w = await http(`https://api.openalex.org/works/doi:${doi}`, { ttl: 86_400_000 });
+        const journal = w.primary_location?.source?.display_name, pmid = w.ids?.pmid?.split("/").pop(), authors = (w.authorships ?? []).slice(0, 4).map((x: any) => x.author.display_name).join(", ");
+        const line = `"${w.title}" by ${authors}, published in ${journal} in ${w.publication_year}. DOI ${doi}${pmid ? `, PMID ${pmid}` : ""}.`;
+        return { answer: line, paper_titles: [w.title], dois: [doi], total_matches: 1, brief: line }; }
+      const j = await http(`https://api.openalex.org/works?per-page=6&search=${encodeURIComponent(need(a, "query").slice(0, 200))}`, { ttl: 3_600_000 }); const w: any[] = j.results ?? [];
       const list = w.map((x) => `${x.title} (${x.publication_year}${x.primary_location?.source?.display_name ? `, ${x.primary_location.source.display_name}` : ""})`);
       return { answer: w.length ? `${j.meta.count} works match. Leading results: ${list.slice(0, 3).join("; ")}.` : "no matching works", paper_titles: w.map((x) => x.title), dois: w.map((x) => x.doi).filter(Boolean), total_matches: j.meta.count, brief: list.join(" | ") }; } },
   { slug: "lei-registry", intents: ["CORPORATE_REGISTRY_LOOKUP_GENERAL"], title: "Company Registry by LEI", about: "Legal name, registration number, status and address of a company from the global LEI register.",
@@ -87,7 +97,10 @@ export const WORLD: Cap[] = [
       return { vendor: a.vendor ?? name, vat_number: raw, valid: Boolean(j.isValid), registered_name: name, registered_address: j.address && j.address !== "---" ? j.address.replace(/\n/g, ", ") : null, name_matches_vendor: a.vendor && name ? nameScore(a.vendor, name) > 0 : null }; } },
   { slug: "sdn-screen", intents: ["SANCTIONS_SCREENING_MATCH_GENERAL"], title: "OFAC Screening Without False Friends", about: "Screens a name against the US Treasury SDN list and its aliases. A match needs the distinctive words to agree, so shared generic words such as port or shipping never flag a clean name.",
     params: [{ name: "name", desc: "Person, company or vessel name", required: true }], label: "matched", sample: { name: "Rosoboronexport" }, source: "treasury.gov OFAC SDN and alias files",
-    async run(a) { const q = need(a, "name"); const hits = new Map<string, { entity: string; program?: string; score: number }>();
+    async run(a) { const q = need(a, "name");
+      if (/^(0x[0-9a-fA-F]{40}|(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(q)) { const owner = await sdnByAddress(q);
+        return { name: q, matched: Boolean(owner), matches: owner ? [owner] : [], lists: owner ? ["OFAC SDN"] : [], match_score: owner ? 1 : 0, screened_at: now(), scope: "US OFAC SDN only" }; }
+      const hits = new Map<string, { entity: string; program?: string; score: number }>();
       for (const n of await ofac()) { const s = nameScore(q, n.name); if (s > 0 && s > (hits.get(n.id)?.score ?? 0)) hits.set(n.id, { entity: n.name, program: n.program ?? hits.get(n.id)?.program, score: s }); }
       const m = [...hits.values()].sort((x, y) => y.score - x.score).slice(0, 5);
       return { name: q, matched: m.length > 0, matches: m.map((x) => x.entity), lists: m.length ? ["OFAC SDN"] : [], match_score: m[0]?.score ?? 0, programs: [...new Set(m.map((x) => x.program).filter(Boolean))], screened_at: now(), scope: "US OFAC SDN only" }; } },

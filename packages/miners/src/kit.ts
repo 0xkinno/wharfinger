@@ -36,7 +36,12 @@ export async function geocode(q: string): Promise<{ lat: number; lon: number; na
   const m = q.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/); if (m) return { lat: Number(m[1]), lon: Number(m[2]), name: q };
   const [place, ...hint] = q.split(",").map((x) => x.trim());
   const j = await http(`https://geocoding-api.open-meteo.com/v1/search?count=10&name=${encodeURIComponent(place)}`, { ttl: 86_400_000 });
-  const rs: any[] = j.results ?? []; if (!rs.length) throw new NoData(`no place found for ${q}`);
+  const rs: any[] = j.results ?? [];
+  if (!rs.length) { // streets and landmarks: OpenStreetMap
+    const n = await http(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`, { ttl: 86_400_000 });
+    if (!n[0]) throw new NoData(`no place found for ${q}`);
+    return { lat: Number(n[0].lat), lon: Number(n[0].lon), name: String(n[0].display_name).split(",").slice(0, 3).join(",") };
+  }
   const h = hint.join(" ").toLowerCase();
   const r = (h && rs.find((x) => `${x.country} ${x.country_code} ${x.admin1}`.toLowerCase().includes(h))) || rs[0];
   return { lat: r.latitude, lon: r.longitude, name: `${r.name}, ${r.country ?? r.country_code}` };
@@ -50,6 +55,10 @@ export const CHAINS: Record<string, { id: number; rpc: string[]; coin: string; p
   polygon: { id: 137, rpc: ["https://polygon-bor-rpc.publicnode.com"], coin: "POL", price: "POL" },
   bsc: { id: 56, rpc: ["https://bsc-rpc.publicnode.com"], coin: "BNB", price: "BNB" },
   avalanche: { id: 43114, rpc: ["https://avalanche-c-chain-rpc.publicnode.com"], coin: "AVAX", price: "AVAX" },
+  gnosis: { id: 100, rpc: ["https://gnosis-rpc.publicnode.com", "https://rpc.gnosischain.com"], coin: "xDAI", price: "DAI" },
+  linea: { id: 59144, rpc: ["https://linea-rpc.publicnode.com", "https://rpc.linea.build"], coin: "ETH", price: "ETH" },
+  scroll: { id: 534352, rpc: ["https://scroll-rpc.publicnode.com", "https://rpc.scroll.io"], coin: "ETH", price: "ETH" },
+  celo: { id: 42220, rpc: ["https://celo-rpc.publicnode.com", "https://forno.celo.org"], coin: "CELO", price: "CELO" },
 };
 export function chainOf(s: string | undefined) {
   const t = (s ?? "ethereum").toLowerCase().trim();

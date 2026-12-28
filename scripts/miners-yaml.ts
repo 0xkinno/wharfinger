@@ -18,7 +18,7 @@ async function contract(endpoint: string, intents: string[], params: P[], sample
     const x = await getJson(`${NODE}/engine/v1/intents/${i}`); const def = x.intent ?? x;
     const asked = new Set((def.request?.params ?? []).map((p: any) => p.name));
     const fields = (def.response?.fields ?? []).map((f: any) => f.name).filter((n: string) => n in sample);
-    const output = fields.length ? fields : Object.keys(sample).filter((k) => !["source", "sample_request"].includes(k)).slice(0, 4);
+    const output = fields.length ? [...new Set([...fields, ...("answer" in sample ? ["answer"] : [])])] : Object.keys(sample).filter((k) => !["source", "sample_request"].includes(k)).slice(0, 4);
     intent_mapping[i] = { endpoint, input: Object.fromEntries(params.filter((p) => p.required || asked.has(p.name)).map((p) => [p.name, asked.has(p.name) ? { from: p.name, how: p.desc } : { how: p.desc }])), output: Object.fromEntries(output.map((n: string) => [n, { path: n }])) };
   }
   return `input_schema: ${JSON.stringify(input_schema)}\noutput_schema: ${JSON.stringify(output_schema)}\nintent_mapping: ${JSON.stringify(intent_mapping)}\n`;
