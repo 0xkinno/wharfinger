@@ -39,8 +39,10 @@ export async function geocode(q: string): Promise<{ lat: number; lon: number; na
   const rs: any[] = j.results ?? [];
   if (!rs.length) { // streets and landmarks: OpenStreetMap
     const plain = q.replace(/\b(north|south|east|west)(bound)?\b\s*(near|of)?/gi, " ").replace(/\s+/g, " ").trim();
+    // monitoring station names: "Calgary Northwest station", "Parklane (South Carolina DES)"
+    const site = q.replace(/\(([^)]*)\)/g, (_, x) => `, ${x.replace(/\b[A-Z]{2,5}\b/g, "")}`).replace(/\b(air\s+)?(quality\s+)?(monitoring\s+)?(station|monitor|site)\b/gi, "").replace(/\b(north|south)[ -]?(east|west)\b/gi, "").replace(/\s*,[\s,]*/g, ", ").replace(/\s+/g, " ").replace(/[, ]+$/, "").trim();
     let n: any[] = [];
-    for (const t of [...new Set([q, plain, plain.split(",").slice(1).join(",").trim()])].filter(Boolean)) {
+    for (const t of [...new Set([q, site, plain, plain.split(",").slice(1).join(",").trim()])].filter(Boolean)) {
       n = await http(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(t)}`, { ttl: 86_400_000 });
       if (n[0]) break;
     }
