@@ -278,9 +278,9 @@
     "intents": [
       "AIR_QUALITY_INDEX_GENERAL"
     ],
-    "at": "2026-12-28T15:12:27.997Z",
+    "at": "2026-12-28T16:32:50.727Z",
     "registrationId": 7476,
-    "updateTx": "0x18db5eb48a99922ff6b7786cfe933dbdb5c7e635dc72fb235d35f0873e79d626"
+    "updateTx": "0x3b7ece6c1241be908d3643f3abd02bb655cb6aaa6f3e04fa695b4a8bb5ef8206"
   },
   "wharfinger-road-eta": {
     "tx": "0x007c7c1e752359db588cd9583da481515af4a78b74f2f51cc1fef8d64895a88e",
@@ -323,8 +323,8 @@
     "intents": [
       "SANCTIONS_SCREENING_MATCH_GENERAL"
     ],
-    "at": "2026-12-28T15:12:52.874Z",
+    "at": "2026-12-28T16:33:00.997Z",
     "registrationId": 7481,
-    "updateTx": "0x1781af814ae0dc95fc2d0896f610be326c216db0f605aa7bccc3d5e70da8dc40"
+    "updateTx": "0xa14c30210b051e4a787ec81cff1502f83469b80b400b2b656ff81c0e2d9b33f5"
   }
 }
