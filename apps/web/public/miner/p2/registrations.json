@@ -69,9 +69,9 @@
     "intents": [
       "CRYPTO_YIELD_RATE_GENERAL"
     ],
-    "at": "2026-12-28T13:21:38.077Z",
+    "at": "2026-12-28T14:09:37.992Z",
     "registrationId": 7453,
-    "updateTx": "0xbe3abb1e4a7a8300a1f35a8347c4075c369605e41c22d904b57ef5614e6fa58a"
+    "updateTx": "0x9d0ec2a98f7e46265c6640064d378f06884a4f2c7e635bd3c3f7af6b4bea3ede"
   },
   "wharfinger-dex-liquidity": {
     "tx": "0xf7c488ed1699eaa74ca3f65975549b25a373d0cfef4b4742216794a4d9f2ddc3",
@@ -87,9 +87,9 @@
     "intents": [
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
-    "at": "2026-12-28T13:22:03.241Z",
+    "at": "2026-12-28T14:09:52.529Z",
     "registrationId": 7455,
-    "updateTx": "0xae5d756e77f1564b1389e3160fbf3133d362cbec9b9d00a3a507f128b151ef27"
+    "updateTx": "0xd0f8b7b9c608e16347b2dbefeed006d4be3c64277992a0931e5b584db7f813df"
   },
   "wharfinger-btc-hashprice": {
     "tx": "0x043c510d0b963622d7eb11dfe4fabf0f5cae660b06711fdf53b222e43687e2f7",
@@ -132,9 +132,9 @@
     "intents": [
       "ONCHAIN_TX_LOOKUP_GENERAL"
     ],
-    "at": "2026-12-28T13:23:04.208Z",
+    "at": "2026-12-28T14:10:02.669Z",
     "registrationId": 7460,
-    "updateTx": "0x9d776b63e3d9e1cbc454b159f4c201da06b1f237bcc6c76e6fdc20c88b414980"
+    "updateTx": "0x9e4d33ed4dc89991207c52875f54a8e50162ab23cfe4d01ec44ae94102211070"
   },
   "wharfinger-historic-balance": {
     "tx": "0xa74c13a14895445f7d417a9955d93ef004ac686a89e6de1ce38a4351e3b0c986",
@@ -233,9 +233,9 @@
     "intents": [
       "IP_GEOLOCATION_GENERAL"
     ],
-    "at": "2026-12-28T13:25:04.808Z",
+    "at": "2026-12-28T14:10:17.070Z",
     "registrationId": 7471,
-    "updateTx": "0xa95545c5831ee13c902f387f0d04a8754bdf8719795f624bb64274d1740b32f5"
+    "updateTx": "0x1116e2c209fd2e785f8a761f39b7ab8f6758431f62b42491f3e33b84562684a0"
   },
   "wharfinger-temperature-now": {
     "tx": "0xb303e25ed06ad00c1cee635542eef86253d134ef3860c9a78521b452e4843118",
@@ -278,18 +278,18 @@
     "intents": [
       "AIR_QUALITY_INDEX_GENERAL"
     ],
-    "at": "2026-12-28T13:26:14.323Z",
+    "at": "2026-12-28T14:10:27.039Z",
     "registrationId": 7476,
-    "updateTx": "0xb95238f515844711bdfe86acb5ba628a851ac4eaffc61ad4a04d645961b3f405"
+    "updateTx": "0x8eb612d330988f5f41b6df0e77023c2842862c5c1b6e57c2618515e730b49567"
   },
   "wharfinger-road-eta": {
     "tx": "0x007c7c1e752359db588cd9583da481515af4a78b74f2f51cc1fef8d64895a88e",
     "intents": [
       "ROUTE_ETA_GENERAL"
     ],
-    "at": "2026-12-28T13:26:28.777Z",
+    "at": "2026-12-28T14:10:41.345Z",
     "registrationId": 7477,
-    "updateTx": "0xe0a4f0bdca61c4c398c45b9022ac3bd9ff09d9f00be85cfea7431d54a89c29f9"
+    "updateTx": "0x3e6d7c0061dce43ebb40c5a3c2958b551a5e6bcf5d53a05757775d08e677791d"
   },
   "wharfinger-paper-search": {
     "tx": "0x8309aec2124df1ab7325b8488fb49e2cb3acbc34bcb0b4bf9bc5a09a24c226e0",
@@ -323,8 +323,8 @@
     "intents": [
       "SANCTIONS_SCREENING_MATCH_GENERAL"
     ],
-    "at": "2026-12-28T13:27:14.179Z",
+    "at": "2026-12-28T14:10:51.520Z",
     "registrationId": 7481,
-    "updateTx": "0x67ae8d8c8223b752df19cc5d8b995d3722c77effde3305fb91ecdd358aa4044c"
+    "updateTx": "0xe56a5fc6b510c61299a536102ef5d5aeb3c62ded51887f4bdc9e68480074c56c"
   }
 }
