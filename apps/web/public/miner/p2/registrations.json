@@ -278,9 +278,9 @@
     "intents": [
       "AIR_QUALITY_INDEX_GENERAL"
     ],
-    "at": "2026-12-28T16:32:50.727Z",
+    "at": "2026-12-28T17:42:15.168Z",
     "registrationId": 7476,
-    "updateTx": "0x3b7ece6c1241be908d3643f3abd02bb655cb6aaa6f3e04fa695b4a8bb5ef8206"
+    "updateTx": "0x8f1a603abe27744417ff2698c7d4bf6118f7b275f50b1e903ffb9534bdb34064"
   },
   "wharfinger-road-eta": {
     "tx": "0x007c7c1e752359db588cd9583da481515af4a78b74f2f51cc1fef8d64895a88e",
