@@ -1,5 +1,8 @@
 # Telegraph MCP use
 
+Start with [`claude-code-kotka.md`](claude-code-kotka.md): a mission request made by Claude Code through the official server. The calls below
+were made with a small script of our own, which speaks MCP to the same server.
+
 Real questions sent through the official server, `@telegraphprotocol/telegraph-protocol-mcp@2.4.4`, on 29 December 2026. Every call and
 reply is in [`calls.jsonl`](calls.jsonl), one JSON object per line, with the payment receipts the network returned. Failed calls are
 kept in the file.
