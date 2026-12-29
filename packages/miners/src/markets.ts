@@ -97,9 +97,10 @@ export const MARKETS: Cap[] = [
       const p = (j.pairs ?? []).filter((x: any) => x.chainId === ch).sort((x: any, y: any) => (y.liquidity?.usd ?? 0) - (x.liquidity?.usd ?? 0))[0];
       if (!p) throw new NoData(`no pool found for ${pool} on ${ch}`);
       return { pool: `${p.baseToken.symbol}/${p.quoteToken.symbol}`, pool_address: p.pairAddress, chain: ch, dex: p.dexId, liquidity_usd: p.liquidity?.usd, as_of: now() }; } },
-  { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "Best Swap Route", about: "Best quote for selling an amount of one token for another: the best of the KyberSwap aggregator, the ParaSwap aggregator and Uniswap v3 quoted on chain on Ethereum, and Jupiter for Solana pairs. ETH to USDC is the default.",
+  { slug: "swap-quote", intents: ["OPTIMAL_EXECUTION_ROUTE_GENERAL"], title: "Best Swap Route", about: "Best quote for selling an amount of one token for another: the best of the KyberSwap aggregator, the ParaSwap aggregator and Uniswap v3 quoted on chain on Ethereum, and Jupiter for Solana pairs. ETH to USDC is the default, and a single token name means a sale into USDC.",
     params: [{ name: "pair", desc: "Sell/buy pair, e.g. ETH/USDC", required: true }, { name: "amount", desc: "How much of the first token to sell, default 1" }, { name: "chain", desc: "ethereum (default) or solana" }], label: "amount_out", sample: { pair: "ETH/USDC" }, source: "aggregator-api.kyberswap.com, apiv5.paraswap.io, Uniswap v3 QuoterV2 via public RPC, lite-api.jup.ag",
-    async run(a) { const pair = (a.pair ?? "ETH/USDC").toUpperCase(); const [sell, buy] = pair.split(/\s*(?:\/|-|\bTO\b)\s*/).map((x) => x.trim());
+    async run(a) { const pair = (a.pair ?? "ETH/USDC").toUpperCase(); const [sell, given] = pair.split(/\s*(?:\/|-|\bTO\b)\s*/).map((x) => x.trim());
+      const buy = given || (sell === "USDC" ? "ETH" : "USDC"); // a single token means a sale into USDC
       if (!sell || !buy) throw new NoData(`not a pair: ${a.pair}`);
       const n = Number(String(a.amount ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/)?.[0]) || 1;
       const units = (dec: number) => BigInt(Math.round(n * 1e6)) * 10n ** BigInt(dec) / 1_000_000n;

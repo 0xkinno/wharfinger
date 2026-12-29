@@ -38,7 +38,7 @@ const service = (short: string): Service => {
 };
 const LIMIT: Record<string, string> = {
   "match-score": "Covers fixtures recorded by TheSportsDB; uses its public test key.", "filing-monitor": "US Federal Register only, not company filings with the SEC.",
-  "power-price": "Finland, Estonia, Latvia, Lithuania and Great Britain only. European prices are day-ahead, not real time nodal prices.", "holder-count": "Ethereum only, through Ethplorer's free public key.",
+  "power-price": "California (CAISO), Finland, Estonia, Latvia, Lithuania and Great Britain only. Day-ahead or market index prices, not real time.", "holder-count": "Ethereum only, through Ethplorer's free public key.",
   "tx-risk": "Simple on chain signals plus the OFAC list; not a fraud verdict.", "ip-reputation": "IPv4 only; two public lists and a passive exposure record.",
   "file-hash": "A hash unknown to both registries is not proof of a safe file.", "port-exposure": "A passive record from Shodan InternetDB (free for non-commercial use), not a fresh scan.",
   translate: "Short texts only, within the source's free daily quota.", grammar: "Up to 1500 characters, within the source's free limits.",

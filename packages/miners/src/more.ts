@@ -1,3 +1,4 @@
+import { inflateRawSync } from "node:zlib";
 // The second set of providers. Same rules as the first: public sources read at question time, and an honest found: false.
 import { http, need, round, geocode, rpc, chainOf, domainOf, NoData, CHAINS, type Cap } from "./kit.ts";
 import { publicHost, dns, isPublicIp } from "./security.ts";
@@ -45,6 +46,23 @@ async function quake(q: string) {
   return { answer: `${yes ? "Yes" : "No"}: USGS lists ${big.length} earthquake${big.length === 1 ? "" : "s"} of magnitude ${mag} or above matching the condition (${need_} needed); ${detail}.`, event: q, outcome: yes ? "condition met" : "condition not met", resolved_yes: yes, winner: null, resolved_at: top ? new Date(top.properties.time).toISOString() : null, sources: [top?.properties.url ?? "https://earthquake.usgs.gov"] };
 }
 
+/** CAISO publishes day-ahead prices as a one-file zip holding a CSV. */
+async function caiso(node: string, interval?: string) {
+  const asked = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(interval ?? "") ? interval! : `${interval}Z`) || Date.now(); const hour = Math.floor(asked / 3_600_000) * 3_600_000;
+  const stamp = (ms: number) => `${new Date(ms).toISOString().slice(0, 13).replace(/-/g, "")}:00-0000`;
+  const url = `https://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&market_run_id=DAM&version=12&resultformat=6&node=${encodeURIComponent(node)}&startdatetime=${stamp(hour)}&enddatetime=${stamp(hour + 3_600_000)}`;
+  const r = await fetch(url, { headers: { "user-agent": "wharfinger-provider/1.0 (https://github.com/0xkinno/wharfinger)" }, signal: AbortSignal.timeout(25_000), cache: "no-store" });
+  if (!r.ok) throw new Error(`source answered ${r.status}`);
+  const zip = Buffer.from(await r.arrayBuffer()); if (zip.readUInt32LE(0) !== 0x04034b50) throw new Error("source did not return a zip");
+  const start = 30 + zip.readUInt16LE(26) + zip.readUInt16LE(28), size = zip.readUInt32LE(18);
+  const body = zip.subarray(start, size ? start + size : undefined);
+  const lines = (zip.readUInt16LE(8) === 8 ? inflateRawSync(body) : body).toString("utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+  const head = lines[0], row = lines.find((l) => l[head.indexOf("LMP_TYPE")] === "LMP");
+  if (!row) throw new NoData(`CAISO publishes no day-ahead price for ${node} at ${new Date(hour).toISOString()}`);
+  const price = round(Number(row[head.indexOf("MW")]), 2), at = new Date(hour).toISOString();
+  return { answer: `The CAISO day-ahead locational marginal price at ${node} for the hour from ${at} is ${price} USD per MWh.`, lmp_usd_per_mwh: price, node_or_zone: node, market: "CAISO day-ahead", interval_start: at, currency: "USD" };
+}
+
 export const MORE: Cap[] = [
   { slug: "match-score", intents: ["SPORTS_SCORE_GENERAL"], title: "Fixture Score", about: "Score and winner of a fixture between two teams, latest or on a given date or season, with date, league and match status, from TheSportsDB.",
     params: [{ name: "game", desc: "The two teams, e.g. Arsenal vs Chelsea", required: true }, { name: "date", desc: "Match day YYYY-MM-DD or season year, if a particular match is meant" }], label: "status", sample: { game: "Arsenal vs Chelsea" }, source: "thesportsdb.com",
@@ -69,10 +87,12 @@ export const MORE: Cap[] = [
       const docs: any[] = j.results ?? []; const filings = docs.map((d) => `${d.publication_date} ${d.type}: ${d.title}`);
       return { answer: j.count ? `${j.count} Federal Register document${j.count === 1 ? " mentions" : "s mention"} ${entity} ${label}. Most recent: ${filings.slice(0, 3).join("; ")}.` : `No Federal Register document mentions ${entity} ${label}.`, entity, filing_count: j.count ?? 0, filings, urls: docs.map((d) => d.html_url), period_start: since, period_end: until ?? null }; } },
 
-  { slug: "power-price", intents: ["GRID_POWER_PRICE_GENERAL"], title: "Day-Ahead Power Price (Europe)", about: "Wholesale electricity price for Finland, Estonia, Latvia, Lithuania (day-ahead, Elering) and Great Britain (market index, Elexon), in US dollars per MWh.",
-    params: [{ name: "node_or_zone", desc: "Bidding zone: FI, EE, LV, LT or GB", required: true }, { name: "interval_start", desc: "Start of the interval, ISO 8601; default now" }], label: "lmp_usd_per_mwh", sample: { node_or_zone: "FI" }, source: "dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app",
+  { slug: "power-price", intents: ["GRID_POWER_PRICE_GENERAL"], title: "Wholesale Power Price", about: "Wholesale electricity price in US dollars per MWh for California (CAISO day-ahead LMP at NP15, SP15, ZP26 and DLAP nodes), Finland, Estonia, Latvia, Lithuania (day-ahead) and Great Britain (market index), at a stated hour or now.",
+    params: [{ name: "node_or_zone", desc: "CAISO hub or node such as NP15 or DLAP_PGAE-APND, or FI, EE, LV, LT, GB", required: true }, { name: "interval_start", desc: "Start of the interval, ISO 8601; default now" }], label: "lmp_usd_per_mwh", sample: { node_or_zone: "FI" }, source: "oasis.caiso.com, dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app",
     async run(a) { const raw = need(a, "node_or_zone").toUpperCase(); const NAMES: Record<string, string> = { FINLAND: "FI", ESTONIA: "EE", LATVIA: "LV", LITHUANIA: "LT", "GREAT BRITAIN": "GB", UK: "GB", "UNITED KINGDOM": "GB" };
-      const zone = NAMES[raw] ?? raw.match(/\b(FI|EE|LV|LT|GB)\b/)?.[1]; if (!zone) throw new NoData(`zone ${a.node_or_zone} is not covered; this provider has FI, EE, LV, LT and GB`);
+      const hub = raw.match(/\b(NP15|SP15|ZP26)\b|(?<![A-Z])(NP15|SP15|ZP26)/)?.[0]; const node = /^(TH_|DLAP_)[A-Z0-9_-]+$/.test(raw) ? raw : hub ? `TH_${hub}_GEN-APND` : null;
+      if (node) return caiso(node, a.interval_start);
+      const zone = NAMES[raw] ?? raw.match(/\b(FI|EE|LV|LT|GB)\b/)?.[1]; if (!zone) throw new NoData(`zone ${a.node_or_zone} is not covered; this provider has California (CAISO NP15, SP15, ZP26 and DLAP nodes), FI, EE, LV, LT and GB`);
       const at = Date.parse(a.interval_start ?? "") || Date.now(); const from = new Date(at - 3 * 3_600_000).toISOString(), to = new Date(at + 3_600_000).toISOString();
       let price: number, start: string, currency: string, market: string;
       if (zone === "GB") { const rows: any[] = (await http(`https://data.elexon.co.uk/bmrs/api/v1/balancing/pricing/market-index?from=${from}&to=${to}&format=json`, { ttl: 600_000 })).data ?? [];
