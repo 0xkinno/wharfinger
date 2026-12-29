@@ -16,25 +16,58 @@ async function ipOf(target: string) {
 const inCidr = (ip: string, cidr: string) => { const n = (x: string) => x.split(".").reduce((t, o) => t * 256 + Number(o), 0); const [base, bits] = cidr.split("/"); const size = 2 ** (32 - Number(bits)); return Math.floor(n(ip) / size) === Math.floor(n(base) / size); };
 const COMPRESS = { headers: { "accept-encoding": "gzip" } };
 
-export const MORE: Cap[] = [
-  { slug: "match-score", intents: ["SPORTS_SCORE_GENERAL"], title: "Fixture Score", about: "Latest score of a fixture between two teams, with date and match status, from TheSportsDB.",
-    params: [{ name: "game", desc: "The two teams, e.g. Arsenal vs Chelsea", required: true }], label: "status", sample: { game: "Arsenal vs Chelsea" }, source: "thesportsdb.com",
-    async run(a) { const teams = need(a, "game").split(/\s+(?:vs?\.?|versus|against|-|@)\s+/i).map((t) => t.replace(/\b(game|match|score|final|latest)\b/gi, "").trim()).filter(Boolean);
-      if (teams.length < 2) throw new NoData("name both teams, for example Arsenal vs Chelsea");
-      const find = async (x: string, y: string) => ((await http(`https://www.thesportsdb.com/api/v1/json/123/searchevents.php?e=${encodeURIComponent(`${x}_vs_${y}`.replace(/\s+/g, "_"))}`, { ttl: 300_000 })).event ?? []) as any[];
-      const all = [...(await find(teams[0], teams[1])), ...(await find(teams[1], teams[0]))].sort((p, q) => String(q.dateEvent).localeCompare(String(p.dateEvent)));
-      const e = all.find((x) => x.intHomeScore != null) ?? all[0]; if (!e) throw new NoData(`no fixture found for ${a.game}`);
-      const played = e.intHomeScore != null;
-      return { answer: played ? `${e.strHomeTeam} ${e.intHomeScore}-${e.intAwayScore} ${e.strAwayTeam}, played ${e.dateEvent} (${e.strLeague}).` : `${e.strHomeTeam} v ${e.strAwayTeam} is scheduled for ${e.dateEvent} (${e.strLeague}); no score yet.`, home_team: e.strHomeTeam, away_team: e.strAwayTeam, home_score: played ? Number(e.intHomeScore) : null, away_score: played ? Number(e.intAwayScore) : null, status: played ? "finished" : "scheduled", date: e.dateEvent }; } },
+/** A stated period: an exact day, a month, a quarter, a calendar year, or "last N units". */
+export function periodOf(text: string): { since: string; until?: string; label: string } {
+  const t = text.toLowerCase(), iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const day = t.match(/\d{4}-\d{2}-\d{2}/)?.[0]; if (day) return { since: day, label: `since ${day}` };
+  const named = t.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(?:(\d{1,2}),?\s+)?(\d{4})/);
+  if (named) { const m = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"].indexOf(named[1]); const y = Number(named[3]);
+    if (named[2]) { const d = iso(Date.UTC(y, m, Number(named[2]))); return { since: d, label: `since ${d}` }; }
+    return { since: iso(Date.UTC(y, m, 1)), until: iso(Date.UTC(y, m + 1, 0)), label: `in ${named[1][0].toUpperCase()}${named[1].slice(1)} ${y}` }; }
+  const quarter = t.match(/q([1-4])\s*(\d{4})/); if (quarter) { const q = Number(quarter[1]), y = Number(quarter[2]); return { since: iso(Date.UTC(y, q * 3 - 3, 1)), until: iso(Date.UTC(y, q * 3, 0)), label: `in Q${q} ${y}` }; }
+  const rel = t.match(/(\d+)?\s*(day|week|month|year)s?\b/); const year = t.match(/\b(19|20)\d{2}\b/)?.[0];
+  if (year && !/last|past/.test(t)) return { since: `${year}-01-01`, until: `${year}-12-31`, label: `in ${year}` };
+  const days = (Number(rel?.[1]) || 1) * ({ day: 1, week: 7, month: 30.4, year: 365 } as Record<string, number>)[rel?.[2] ?? "year"]; const since = iso(Date.now() - days * 86_400_000);
+  return { since, label: `since ${since}` };
+}
+/** Whether an earthquake of at least a stated magnitude happened at a stated time or in a stated year, from the USGS catalogue. */
+async function quake(q: string) {
+  const mag = Number(q.match(/magnitude(?: of)?\s*(\d(?:\.\d)?)/i)?.[1] ?? q.match(/\bM\s?(\d\.\d)\b/)?.[1]); if (!mag) return null;
+  const at = q.match(/(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4}),?\s*(\d{2}):(\d{2})/i);
+  const coords = q.match(/(\d+(?:\.\d+)?)\s*([NS]),?\s*(\d+(?:\.\d+)?)\s*([EW])/); const radius = q.match(/within (\d+) ?km/i)?.[1];
+  let query: string, need_ = Number(q.match(/at least (\d+) earthquakes/i)?.[1]) || 1;
+  if (at) { const t = Date.parse(`${at[1]} ${at[2]} ${at[3]} ${at[4]}:${at[5]}:00 UTC`); query = `starttime=${new Date(t - 180_000).toISOString()}&endtime=${new Date(t + 180_000).toISOString()}&minmagnitude=3`; }
+  else { const years = q.match(/\b(19|20)\d{2}\b/g); if (!coords || !radius || !years) return null;
+    query = `starttime=${years[0]}-01-01&endtime=${years[years.length - 1]}-12-31T23:59:59&minmagnitude=${mag}&latitude=${coords[2] === "S" ? -coords[1] : coords[1]}&longitude=${coords[4] === "W" ? -coords[3] : coords[3]}&maxradiuskm=${radius}`; }
+  const rows: any[] = (await http(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=magnitude&limit=200&${query}`, { ttl: 3_600_000 })).features ?? [];
+  const big = rows.filter((x) => x.properties.mag >= mag); const yes = big.length >= need_; const top = rows[0];
+  const detail = top ? `the largest is M${top.properties.mag}, ${top.properties.place}, ${new Date(top.properties.time).toISOString().slice(0, 16)}Z` : "USGS lists no matching event";
+  return { answer: `${yes ? "Yes" : "No"}: USGS lists ${big.length} earthquake${big.length === 1 ? "" : "s"} of magnitude ${mag} or above matching the condition (${need_} needed); ${detail}.`, event: q, outcome: yes ? "condition met" : "condition not met", resolved_yes: yes, winner: null, resolved_at: top ? new Date(top.properties.time).toISOString() : null, sources: [top?.properties.url ?? "https://earthquake.usgs.gov"] };
+}
 
-  { slug: "filing-monitor", intents: ["REGULATORY_FILING_MONITOR_GENERAL"], title: "US Federal Register Monitor", about: "Rules, proposed rules and notices naming a company, product or concern in the US Federal Register over a period.",
+export const MORE: Cap[] = [
+  { slug: "match-score", intents: ["SPORTS_SCORE_GENERAL"], title: "Fixture Score", about: "Score and winner of a fixture between two teams, latest or on a given date or season, with date, league and match status, from TheSportsDB.",
+    params: [{ name: "game", desc: "The two teams, e.g. Arsenal vs Chelsea", required: true }, { name: "date", desc: "Match day YYYY-MM-DD or season year, if a particular match is meant" }], label: "status", sample: { game: "Arsenal vs Chelsea" }, source: "thesportsdb.com",
+    async run(a) { const q = need(a, "game"); const when = `${a.date ?? ""} ${q}`; const day = when.match(/\d{4}-\d{2}-\d{2}/)?.[0]; const year = day ? null : when.match(/\b20\d{2}\b/)?.[0];
+      const teams = q.replace(/\(.*?\)/g, "").split(/,/)[0].split(/\s+(?:vs?\.?|versus|against|-|@|at)\s+/i).map((t) => t.replace(/\b(game|match|score|final|latest|result)\b|\d{4}-\d{2}-\d{2}|\b20\d{2}\b/gi, "").trim()).filter(Boolean);
+      if (teams.length < 2) throw new NoData("name both teams, for example Arsenal vs Chelsea");
+      const seasons = year ? ["", `&s=${Number(year) - 1}-${year}`, `&s=${year}-${Number(year) + 1}`, `&s=${year}`] : day ? ["", `&s=${Number(day.slice(0, 4)) - 1}-${day.slice(0, 4)}`, `&s=${day.slice(0, 4)}`] : ["", `&s=${new Date().getUTCFullYear()}`, `&s=${new Date().getUTCFullYear() - 1}-${new Date().getUTCFullYear()}`];
+      const all: any[] = [];
+      for (const [x, y] of [[teams[0], teams[1]], [teams[1], teams[0]]]) for (const season of seasons) all.push(...(((await http(`https://www.thesportsdb.com/api/v1/json/123/searchevents.php?e=${encodeURIComponent(`${x}_vs_${y}`.replace(/\s+/g, "_"))}${season}`, { ttl: 300_000 }).catch(() => ({}))).event ?? []) as any[]));
+      all.sort((p, r) => String(r.dateEvent).localeCompare(String(p.dateEvent)));
+      const near = day ? all.find((x) => Math.abs(Date.parse(x.dateEvent) - Date.parse(day)) <= 86_400_000) : year ? all.find((x) => String(x.dateEvent).startsWith(year) && x.intHomeScore != null) : null;
+      if ((day || year) && !near) throw new NoData(`no fixture between ${teams[0]} and ${teams[1]} found for ${day ?? year}`);
+      const e = near ?? all.find((x) => x.intHomeScore != null && Date.parse(x.dateEvent) <= Date.now()) ?? all[0]; if (!e) throw new NoData(`no fixture found for ${q}`);
+      const played = e.intHomeScore != null, h = Number(e.intHomeScore), g = Number(e.intAwayScore); const winner = !played ? null : h > g ? e.strHomeTeam : g > h ? e.strAwayTeam : "draw";
+      return { answer: played ? `${winner === "draw" ? `${e.strHomeTeam} drew ${h}-${g} with ${e.strAwayTeam}` : `${winner} won: ${e.strHomeTeam} ${h}-${g} ${e.strAwayTeam}`} on ${e.dateEvent} (${e.strLeague}, final score).` : `${e.strHomeTeam} v ${e.strAwayTeam} is scheduled for ${e.dateEvent} (${e.strLeague}); no score yet.`, home_team: e.strHomeTeam, away_team: e.strAwayTeam, home_score: played ? h : null, away_score: played ? g : null, winner, status: played ? "finished" : "scheduled", date: e.dateEvent }; } },
+
+  { slug: "filing-monitor", intents: ["REGULATORY_FILING_MONITOR_GENERAL"], title: "US Federal Register Monitor", about: "Rules, proposed rules and notices naming a company, product or concern in the US Federal Register over a stated day, month, quarter, year or recent span, with the count, titles and links.",
     params: [{ name: "entity", desc: "Company, product or concern", required: true }, { name: "period", desc: "How far back, e.g. last 12 months" }], label: "filing_count", sample: { entity: "Boeing", period: "last 3 months" }, source: "federalregister.gov",
-    async run(a) { const entity = need(a, "entity"); const m = (a.period ?? "last 12 months").match(/(\d+)?\s*(day|week|month|year)/i);
-      const days = (Number(m?.[1]) || 1) * ({ day: 1, week: 7, month: 30.4, year: 365 } as Record<string, number>)[(m?.[2] ?? "year").toLowerCase()];
-      const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
-      const j = await http(`https://www.federalregister.gov/api/v1/documents.json?per_page=8&order=newest&conditions%5Bterm%5D=${encodeURIComponent(`"${entity}"`)}&conditions%5Bpublication_date%5D%5Bgte%5D=${since}`, { ttl: 900_000 });
+    async run(a) { const entity = need(a, "entity").replace(/\s*\([A-Z.]{1,6}\)\s*$/, "").replace(/[,]?\s*&\s*Co\.?$/i, "").replace(/[,]?\s+(Inc\.?|Corp\.?|Corporation|Co\.?|Company|Ltd\.?|PLC|Holding|Holdings|Group)$/i, "").trim();
+      const { since, until, label } = periodOf(a.period ?? "");
+      const j = await http(`https://www.federalregister.gov/api/v1/documents.json?per_page=8&order=newest&conditions%5Bterm%5D=${encodeURIComponent(`"${entity}"`)}&conditions%5Bpublication_date%5D%5Bgte%5D=${since}${until ? `&conditions%5Bpublication_date%5D%5Blte%5D=${until}` : ""}`, { ttl: 900_000 });
       const docs: any[] = j.results ?? []; const filings = docs.map((d) => `${d.publication_date} ${d.type}: ${d.title}`);
-      return { answer: j.count ? `${j.count} Federal Register documents mention ${entity} since ${since}. Most recent: ${filings.slice(0, 3).join("; ")}.` : `No Federal Register document mentions ${entity} since ${since}.`, entity, filing_count: j.count ?? 0, filings, urls: docs.map((d) => d.html_url), period_start: since }; } },
+      return { answer: j.count ? `${j.count} Federal Register document${j.count === 1 ? " mentions" : "s mention"} ${entity} ${label}. Most recent: ${filings.slice(0, 3).join("; ")}.` : `No Federal Register document mentions ${entity} ${label}.`, entity, filing_count: j.count ?? 0, filings, urls: docs.map((d) => d.html_url), period_start: since, period_end: until ?? null }; } },
 
   { slug: "power-price", intents: ["GRID_POWER_PRICE_GENERAL"], title: "Day-Ahead Power Price (Europe)", about: "Wholesale electricity price for Finland, Estonia, Latvia, Lithuania (day-ahead, Elering) and Great Britain (market index, Elexon), in US dollars per MWh.",
     params: [{ name: "node_or_zone", desc: "Bidding zone: FI, EE, LV, LT or GB", required: true }, { name: "interval_start", desc: "Start of the interval, ISO 8601; default now" }], label: "lmp_usd_per_mwh", sample: { node_or_zone: "FI" }, source: "dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app",
@@ -75,14 +108,17 @@ export const MORE: Cap[] = [
       const level = score >= 0.8 ? "high" : score >= 0.4 ? "medium" : "low"; const summary = signals.length ? signals.join("; ") : "no listed counterparty, failure or broad approval found";
       return { answer: `Risk is ${level} for transaction ${hash} on ${chain}: ${summary}.`, risk_level: level, risk_score: score, signals, summary, chain }; } },
 
-  { slug: "ip-reputation", intents: ["THREAT_IP_REPUTATION_GENERAL"], title: "IP Reputation", about: "Whether an IP address is on the Spamhaus DROP list or is a Tor exit, with exposed services and known vulnerabilities seen by Shodan InternetDB.",
-    params: [{ name: "ip", desc: "IPv4 address or host name", required: true }], label: "malicious", sample: { ip: "1.1.1.1" }, source: "spamhaus.org DROP, torproject.org, internetdb.shodan.io",
+  { slug: "ip-reputation", intents: ["THREAT_IP_REPUTATION_GENERAL"], title: "IP Reputation", about: "Reputation verdict for an IP address from Spamhaus DROP, blocklist.de attack reports, StopForumSpam and the Tor exit list, with its owner, network, country and any exposed services with known vulnerabilities.",
+    params: [{ name: "ip", desc: "IPv4 address or host name", required: true }], label: "malicious", sample: { ip: "1.1.1.1" }, source: "spamhaus.org DROP, api.blocklist.de, stopforumspam.org, torproject.org, internetdb.shodan.io, ipwho.is",
     async run(a) { const ip = await ipOf(need(a, "ip"));
-      const [drop, tor, shodan] = await Promise.all([http("https://www.spamhaus.org/drop/drop_v4.json", { as: "text", ttl: 21_600_000 }), http("https://check.torproject.org/torbulkexitlist", { as: "text", ttl: 3_600_000 }), http(`https://internetdb.shodan.io/${ip}`, { ttl: 3_600_000 }).catch(() => ({}))]);
+      const [drop, tor, shodan, blde, sfs, who] = await Promise.all([http("https://www.spamhaus.org/drop/drop_v4.json", { as: "text", ttl: 21_600_000 }), http("https://check.torproject.org/torbulkexitlist", { as: "text", ttl: 3_600_000 }), http(`https://internetdb.shodan.io/${ip}`, { ttl: 3_600_000 }).catch(() => ({})),
+        http(`https://api.blocklist.de/api.php?ip=${ip}&format=json`, { ttl: 3_600_000 }).catch(() => null), http(`https://api.stopforumspam.org/api?ip=${ip}&json`, { ttl: 3_600_000 }).catch(() => null), http(`https://ipwho.is/${ip}`, { ttl: 86_400_000 }).catch(() => null)]);
       const listed = String(drop).split("\n").flatMap((l) => { try { const c = JSON.parse(l).cidr; return c ? [c] : []; } catch { return []; } }).find((c) => inCidr(ip, c));
-      const exit = String(tor).split("\n").includes(ip); const signals = [listed && `listed in Spamhaus DROP (${listed}), a hijacked or criminal netblock`, exit && "is a Tor exit node", shodan.vulns?.length && `${shodan.vulns.length} known vulnerabilities on exposed services`, shodan.tags?.length && `tags: ${shodan.tags.join(", ")}`].filter(Boolean) as string[];
-      const level = listed ? "high" : exit ? "medium" : "low";
-      return { answer: `${ip} has ${level} reputation risk: ${signals.join("; ") || "not on the Spamhaus DROP list and not a Tor exit"}.`, ip, malicious: Boolean(listed), risk_level: level, tor_exit: exit, signals }; } },
+      const exit = String(tor).split("\n").includes(ip), attacks = Number(blde?.attacks) || 0, reports = Number(blde?.reports) || 0, spam = sfs?.ip?.appears ? Number(sfs.ip.frequency) : 0;
+      const malicious = Boolean(listed) || attacks > 0 || spam >= 5; const level = listed || attacks > 10 || spam >= 25 ? "high" : malicious || exit ? "medium" : "low";
+      const found = [listed && `listed in Spamhaus DROP (${listed})`, (attacks > 0 || reports > 0) && `blocklist.de records ${attacks} attacks and ${reports} abuse reports`, spam > 0 && `StopForumSpam records ${spam} spam reports, last seen ${sfs.ip.lastseen}`, exit && "it is a Tor exit node", shodan.vulns?.length && `${shodan.vulns.length} known vulnerabilities on exposed services`].filter(Boolean) as string[];
+      const owner = who?.success ? `${who.connection?.org ?? who.connection?.isp} (AS${who.connection?.asn}), ${who.city ? `${who.city}, ` : ""}${who.country}` : null;
+      return { answer: `${ip} is ${malicious ? "reported as malicious" : "not reported as malicious"}: ${level} risk. ${found.length ? `Findings: ${found.join("; ")}.` : "It is not on Spamhaus DROP, has no blocklist.de or StopForumSpam reports and is not a Tor exit."}${owner ? ` Owner: ${owner}.` : ""}`, ip, malicious, risk_level: level, tor_exit: exit, attack_reports: attacks, spam_reports: spam, owner, signals: found }; } },
 
   { slug: "file-hash", intents: ["MALWARE_DETECTION_HASH"], title: "Malware Hash Lookup", about: "Whether a file hash is known malware, from the Team Cymru Malware Hash Registry and CIRCL hashlookup.",
     params: [{ name: "indicator", desc: "MD5, SHA-1 or SHA-256 file hash", required: true }], label: "malicious", sample: { indicator: "44d88612fea8a8f36de82e1278abb02f" }, source: "hash.cymru.com, hashlookup.circl.lu",
@@ -93,10 +129,15 @@ export const MORE: Cap[] = [
       const why = [rate && `detected by ${rate}% of engines in the Team Cymru registry`, circl?.KnownMalicious && `marked malicious by ${circl.KnownMalicious}`, circl?.FileName && `known file name ${circl.FileName}`].filter(Boolean).join("; ");
       return { answer: malicious ? `Yes, ${h} is known malware: ${why}.` : circl ? `No malware verdict for ${h}; it is a known file (${circl.FileName ?? "unnamed"}).` : `Neither registry knows ${h}. That is not proof the file is safe.`, malicious, known: Boolean(circl || rate), detail: why || null, indicator: h }; } },
 
-  { slug: "port-exposure", intents: ["PORT_SCAN_AUDIT_GENERAL"], title: "Exposed Port Audit", about: "Open ports, software and known vulnerabilities on a public host, from Shodan InternetDB. Passive: nothing is scanned.",
+  { slug: "port-exposure", intents: ["PORT_SCAN_AUDIT_GENERAL"], title: "Exposed Port Audit", about: "Open ports with the usual service on each, software and known vulnerabilities on a public host, from Shodan InternetDB. Passive: nothing is scanned.",
     params: [{ name: "target", desc: "Host name or IPv4 address", required: true }], label: "open_port_count", sample: { target: "scanme.nmap.org" }, source: "internetdb.shodan.io",
-    async run(a) { const ip = await ipOf(need(a, "target")); const s = await http(`https://internetdb.shodan.io/${ip}`, { ttl: 3_600_000 });
-      return { answer: `${a.target} (${ip}) has ${s.ports.length} open ports on record: ${s.ports.join(", ") || "none"}${s.vulns.length ? `; ${s.vulns.length} known vulnerabilities, including ${s.vulns.slice(0, 3).join(", ")}` : "; no known vulnerabilities listed"}. Passive record, not a fresh scan.`, target: a.target, ip, open_ports: s.ports, open_port_count: s.ports.length, software: s.cpes, vulnerabilities: s.vulns.slice(0, 20) }; } },
+    async run(a) { const target = need(a, "target");
+      if (/^(192\.0\.2|198\.51\.100|203\.0\.113)\./.test(target) || /\.(example|test|invalid|localhost)$/i.test(domainOf(target))) return { answer: `${target} is reserved for documentation or testing (RFC 5737 and RFC 2606), so no public host exists there: there are no open ports to audit.`, target, open_ports: [], open_port_count: 0, reserved: true };
+      const ip = await ipOf(target); const s = await http(`https://internetdb.shodan.io/${ip}`, { ttl: 3_600_000 }).catch((e) => { if (e instanceof NoData) return { ports: [], vulns: [], cpes: [] }; throw e; });
+      const NAME: Record<number, string> = { 21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP", 110: "POP3", 123: "NTP", 143: "IMAP", 443: "HTTPS", 445: "SMB", 465: "SMTPS", 587: "SMTP submission", 853: "DNS over TLS", 993: "IMAPS", 995: "POP3S", 1433: "MSSQL", 3306: "MySQL", 3389: "RDP", 5432: "PostgreSQL", 5900: "VNC", 6379: "Redis", 8080: "HTTP alternate", 8443: "HTTPS alternate", 9200: "Elasticsearch", 11211: "Memcached", 27017: "MongoDB" };
+      const ports: number[] = s.ports; const risky = ports.filter((p) => [21, 23, 445, 1433, 3306, 3389, 5432, 5900, 6379, 9200, 11211, 27017].includes(p));
+      const risk = risky.length || s.vulns.length ? (s.vulns.length > 5 || risky.length > 1 ? "high" : "medium") : "low";
+      return { answer: `${target} (${ip}) has ${ports.length} open ports on record: ${ports.map((p) => `${p}${NAME[p] ? ` (${NAME[p]})` : ""}`).join(", ") || "none"}. ${risky.length ? `Ports that should not normally face the internet: ${risky.join(", ")}. ` : ""}${s.vulns.length ? `${s.vulns.length} known vulnerabilities, including ${s.vulns.slice(0, 3).join(", ")}. ` : "No known vulnerabilities listed. "}Exposure risk: ${risk}. Passive record, not a fresh scan.`, target, ip, open_ports: ports, open_port_count: ports.length, risk_level: risk, software: s.cpes, vulnerabilities: s.vulns.slice(0, 20) }; } },
 
   { slug: "translate", intents: ["LANGUAGE_TRANSLATION_GENERAL"], title: "Text Translation", about: "Translates a short text into another language using the MyMemory translation memory.",
     params: [{ name: "text", desc: "Text to translate, up to 500 characters", required: true }, { name: "target_language", desc: "Language to translate into", required: true }, { name: "source_language", desc: "Language of the text, default English" }], label: "target_language", sample: { text: "The vessel is waiting at anchor.", target_language: "French" }, source: "api.mymemory.translated.net",
@@ -132,31 +173,47 @@ export const MORE: Cap[] = [
       const entities = [...all(/[\w.+-]+@[\w-]+\.[\w.]+/g), ...all(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g), ...all(/(\$|€|£)\s?\d[\d,.]*|\b\d[\d,.]*\s?(USD|EUR|GBP)\b/g)];
       return { answer: `${title ? `${title}. ` : ""}${text.slice(0, 500)}`, title, content: text, url, entities, brief: clip(text, 200) }; } },
 
-  { slug: "market-outcome", intents: ["EVENT_OUTCOME_RESOLUTION_GENERAL"], title: "Prediction Market Resolution", about: "How an event question resolved, or where it stands, according to the matching Polymarket market.",
-    params: [{ name: "event", desc: "The event or question to resolve", required: true }], label: "outcome", sample: { event: "bitcoin above 100000" }, source: "gamma-api.polymarket.com",
+  { slug: "market-outcome", intents: ["EVENT_OUTCOME_RESOLUTION_GENERAL"], title: "Prediction Market Resolution", about: "How an event resolved: earthquake conditions from the USGS catalogue, match results from TheSportsDB, market questions from Polymarket, and other past events from Wikipedia.",
+    params: [{ name: "event", desc: "The event or question to resolve", required: true }], label: "outcome", sample: { event: "bitcoin above 100000" }, source: "earthquake.usgs.gov, thesportsdb.com, gamma-api.polymarket.com, en.wikipedia.org (CC BY-SA 4.0)",
     async run(a) { const q = need(a, "event");
+      if (/earthquake|magnitude|\bUSGS\b/i.test(q)) { const hit = await quake(q); if (hit) return hit; }
+      if (/\bvs?\.?\s|\bversus\b/i.test(q) && !/up or down/i.test(q)) {
+        const names = q.replace(/\(.*?\)/g, "").split(",")[0].replace(/^did\s+/i, ""); const r: any = await MORE.find((c) => c.slug === "match-score")!.run({ game: names, date: q.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? "" }).catch(() => null);
+        if (r && r.status === "finished") return { answer: r.answer, event: q, outcome: r.winner === "draw" ? "draw" : `${r.winner} won`, resolved_yes: null, winner: r.winner, resolved_at: r.date, sources: ["https://www.thesportsdb.com"] }; }
       const j = await http(`https://gamma-api.polymarket.com/public-search?q=${encodeURIComponent(q.slice(0, 120))}&limit_per_type=10`, { ttl: 300_000 });
-      const best = ((j.events ?? []) as any[]).flatMap((e) => e.markets ?? []).map((m) => ({ m, s: overlap(q, m.question ?? "") })).sort((x, y) => y.s - x.s || Number(y.m.closed) - Number(x.m.closed))[0];
-      if (!best || best.s < 0.5) throw new NoData(`no market matches "${q}", so this provider cannot resolve it`);
+      const best = ((j.events ?? []) as any[]).flatMap((e) => e.markets ?? []).filter((m) => (q.match(/\b20\d{2}\b/g) ?? []).every((y) => `${m.question} ${m.endDate}`.includes(y))).map((m) => ({ m, s: overlap(q, m.question ?? "") })).sort((x, y) => y.s - x.s || Number(y.m.closed) - Number(x.m.closed))[0];
+      if (!best || best.s < 0.6) {
+        const w = (await http(`https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(q.slice(0, 150))}&limit=1`, { ttl: 86_400_000 }).catch(() => ({}))).pages?.[0];
+        if (!w || overlap(q, `${w.title} ${w.excerpt?.replace(/<[^>]+>/g, "")}`) < 0.5) throw new NoData(`no prediction market or record resolves "${q}"`);
+        const page = await http(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(w.key)}`, { ttl: 86_400_000 });
+        return { answer: `${page.title}: ${page.extract}`, event: q, outcome: page.extract, resolved_yes: null, winner: null, resolved_at: null, sources: [page.content_urls?.desktop?.page] }; }
       const m = best.m; const names: string[] = JSON.parse(m.outcomes ?? "[]"), prices = (JSON.parse(m.outcomePrices ?? "[]") as string[]).map(Number);
       const top = prices.indexOf(Math.max(...prices)); const resolved = Boolean(m.closed) && prices[top] >= 0.99;
       return { answer: resolved ? `"${m.question}" resolved ${names[top]}.` : `"${m.question}" is not resolved; the market currently puts ${names[top]} at ${Math.round(prices[top] * 100)}%.`, event: m.question, outcome: resolved ? names[top] : "unresolved", resolved_yes: resolved ? names[top] === "Yes" : null, winner: resolved ? names[top] : null, resolved_at: resolved ? (m.closedTime ?? m.endDate ?? null) : null, sources: [`https://polymarket.com/market/${m.slug}`] }; } },
 
-  { slug: "delay-risk", intents: ["SHIPMENT_DELAY_RISK_GENERAL"], title: "Shipment Delay Risk", about: "Delay risk for a route such as Shanghai to Rotterdam, from the three day weather forecast at both ends and port traffic pressure.",
+  { slug: "delay-risk", intents: ["SHIPMENT_DELAY_RISK_GENERAL"], title: "Shipment Delay Risk", about: "Delay risk for a route or place, such as Shanghai to Rotterdam, from the three day weather forecast, port traffic pressure and canal or Red Sea exposure. Port codes are accepted.",
     params: [{ name: "shipment", desc: "Route, e.g. Shanghai to Rotterdam", required: true }], label: "delay_probability", sample: { shipment: "Shanghai to Rotterdam" }, source: "api.open-meteo.com, IMF PortWatch, Fintraffic",
-    async run(a) { const m = need(a, "shipment").match(/(?:from\s+)?([A-Za-z .'-]+?)\s*(?:\bto\b|->|→)\s*([A-Za-z .'-]+)/i);
-      if (!m) throw new NoData("give a route such as Shanghai to Rotterdam; this provider has no tracking number lookup");
+    async run(a) { const text = need(a, "shipment").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
+      const m = text.match(/(?:from\s+)?([A-Za-z .'-]+?)\s*(?:\bto\b|->|→)\s*([A-Za-z .'-]+?)(?=\s+(?:via|through|by|on)\b|[,.;]|$)/i);
+      const via = text.match(/\b(?:via|through)\s+(?:the\s+)?([A-Za-z '-]+)/i)?.[1]?.trim();
+      const bound = text.match(/\b(?:bound for|heading to|destined for|to|at|in)\s+(?:the\s+)?([A-Z][A-Za-z '-]+)/)?.[1] ?? text.match(/^([A-Z][a-z]+)\b/)?.[1];
+      const places = [...(m ? [m[1].trim(), m[2].trim()] : bound ? [bound.replace(/\s+(ports?|via.*|intermodal.*|transfer)$/i, "").trim()] : []), ...(via ? [via] : [])];
+      if (!places.length) throw new NoData(`"${a.shipment}" names no place or route, so no delay risk can be assessed; give one such as Shanghai to Rotterdam`);
       const factors: string[] = []; let p = 0.1;
-      for (const place of [m[1].trim(), m[2].trim()]) {
-        const g = await geocode(place);
+      if (/panama/i.test(text)) factors.push("the route uses the Panama Canal, where transit slots and water levels can add waiting time");
+      if (/suez|red sea/i.test(text)) { p += 0.15; factors.push("the route uses Suez or the Red Sea, where security diversions can add ten days or more"); }
+      for (const place of places) {
+        if (/panama canal|suez canal|red sea/i.test(place)) continue;
+        const hub = ({ "east coast us": "New York", "us east coast": "New York", "east coast": "New York", "west coast us": "Los Angeles", "us west coast": "Los Angeles", "us gulf": "Houston", "north europe": "Rotterdam" } as Record<string, string>)[place.toLowerCase().replace(/\s+ports?$/, "")];
+        const g = await geocode(hub ?? place).catch(() => null); if (!g) continue;
         const w = (await http(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=wind_gusts_10m_max,precipitation_sum&forecast_days=3`, { ttl: 1_800_000 })).daily;
         const gust = Math.max(...w.wind_gusts_10m_max), rain = Math.max(...w.precipitation_sum);
-        if (gust >= 75 || rain >= 40) { p += 0.3; factors.push(`severe weather at ${g.name}: gusts ${gust} km/h, ${rain} mm rain in a day`); } else if (gust >= 55 || rain >= 20) { p += 0.15; factors.push(`rough weather at ${g.name}: gusts ${gust} km/h`); } else factors.push(`calm weather at ${g.name}`);
+        if (gust >= 75 || rain >= 40) { p += 0.3; factors.push(`severe weather at ${g.name}: gusts ${gust} km/h, ${rain} mm rain in a day`); } else if (gust >= 55 || rain >= 20) { p += 0.15; factors.push(`rough weather at ${g.name}: gusts ${gust} km/h, ${rain} mm rain in a day`); } else factors.push(`calm weather at ${g.name}`);
         const port: any = await portAnswer(place).catch(() => null);
         if (port && port.found !== false) { const level = port.congestion_level; if (level === "severe" || level === "high") p += level === "severe" ? 0.25 : 0.15; factors.push(`port traffic at ${place} is ${level}`); }
       }
       p = round(Math.min(p, 0.95), 2); const level = p >= 0.55 ? "high" : p >= 0.3 ? "medium" : "low"; const summary = factors.join("; ");
-      return { answer: `Delay risk for ${m[1].trim()} to ${m[2].trim()} is ${level} (${Math.round(p * 100)}% heuristic estimate): ${summary}.`, risk_level: level, delay_probability: p, factors, summary }; } },
+      return { answer: `Delay risk for ${m ? `${m[1].trim()} to ${m[2].trim()}` : places[0]} is ${level} (${Math.round(p * 100)}% heuristic estimate): ${summary}.`, risk_level: level, delay_probability: p, factors, summary }; } },
 
   { slug: "travel-status", intents: ["TRAVEL_DISRUPTION_GENERAL"], title: "Travel Disruption", about: "Current FAA delays at United States airports, and delays of Finnish trains by train number.",
     params: [{ name: "route_or_flight", desc: "US airport code or Finnish train number", required: true }], label: "disrupted", sample: { route_or_flight: "JFK" }, source: "nasstatus.faa.gov, rata.digitraffic.fi",
@@ -194,11 +251,14 @@ export const MORE: Cap[] = [
       const want = /wind/.test(m) ? "KESKITUULI" : /road|surface/.test(m) ? "TIE_1" : "ILMA"; const s = (j.sensorValues ?? []).find((x: any) => x.name === want); if (!s) throw new NoData(`station ${id} reports no ${a.metric ?? "air temperature"}`);
       return { answer: `Finnish road weather station ${id} reads ${s.value} ${s.unit} (${a.metric || "air temperature"}) at ${s.measuredTime}.`, sensor: id, metric: a.metric || "air temperature", value: s.value, unit: s.unit, observed_at: s.measuredTime }; } },
 
-  { slug: "transfer-proof", intents: ["CRYPTO_TRANSFER_VERIFY_GENERAL"], title: "Transfer Verification", about: "Whether a transaction really moved the stated token amount to the stated recipient, from the receipt logs, with confirmations.",
+  { slug: "transfer-proof", intents: ["CRYPTO_TRANSFER_VERIFY_GENERAL"], title: "Transfer Verification", about: "Whether a transaction succeeded and really moved the stated amount to the stated recipient, with block, time, sender, transfers, fee and confirmations, on six EVM chains.",
     params: [{ name: "tx_hash", desc: "Transaction hash", required: true }, { name: "chain", desc: "Chain name, default ethereum" }, { name: "recipient", desc: "Expected recipient address" }, { name: "amount", desc: "Expected amount in token units" }], label: "verified", sample: { tx_hash: "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060" }, source: "public RPC",
-    async run(a) { const hash = txHash(a), chain = chainOf(a.chain).name;
+    async run(a) { const hash = txHash(a); let chain = chainOf(a.chain).name;
+      if (!(await rpc(chain, "eth_getTransactionByHash", [hash]))) for (const c of ["ethereum", "base", "arbitrum", "optimism", "polygon", "bsc"]) if (c !== chain && (await rpc(c, "eth_getTransactionByHash", [hash]).catch(() => null))) { chain = c; break; }
       const [t, r, head] = await Promise.all([rpc(chain, "eth_getTransactionByHash", [hash]), rpc(chain, "eth_getTransactionReceipt", [hash]), rpc(chain, "eth_blockNumber", [])]);
-      if (!t || !r) throw new NoData(`no mined transaction ${hash} on ${chain}`); const ok = r.status !== "0x0"; const moves: { token: string; from: string; to: string; amount: number }[] = [];
+      if (!t || !r) throw new NoData(`Not verified: no mined transaction ${hash} exists on Ethereum, Base, Arbitrum, Optimism, Polygon or BSC`);
+      const block = await rpc(chain, "eth_getBlockByNumber", [r.blockNumber, false]).catch(() => null); const time = block ? new Date(Number(block.timestamp) * 1000).toISOString() : null;
+      const fee = Number(BigInt(r.gasUsed) * BigInt(r.effectiveGasPrice ?? t.gasPrice)) / 1e18; const plain = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 18, useGrouping: false }); const ok = r.status !== "0x0"; const moves: { token: string; from: string; to: string; amount: number }[] = [];
       if (BigInt(t.value) > 0n && t.to) moves.push({ token: CHAINS[chain].coin, from: t.from, to: t.to, amount: Number(BigInt(t.value)) / 1e18 });
       const list = await tokenList(); const id = CHAINS[chain].id;
       for (const l of r.logs.filter((x: any) => x.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef" && x.topics.length === 3).slice(0, 12)) {
@@ -208,8 +268,8 @@ export const MORE: Cap[] = [
       const to = a.recipient?.toLowerCase(), amt = Number(String(a.amount ?? "").match(/\d+(\.\d+)?/)?.[0]) || null;
       const match = moves.filter((m) => (!to || m.to.toLowerCase() === to) && (!amt || Math.abs(m.amount - amt) <= amt * 1e-6));
       const verified = ok && match.length > 0; const confirmations = Number(BigInt(head) - BigInt(r.blockNumber)) + 1;
-      const what = (match.length ? match : moves).slice(0, 3).map((m) => `${m.amount} ${m.token} from ${m.from} to ${m.to}`).join("; ") || "no token or coin movement";
-      return { answer: `${verified ? "Verified" : "Not verified"}: ${!ok ? "the transaction failed on chain" : what}. ${confirmations} confirmations on ${chain}.`, verified, success: ok, confirmations, transfers: moves, chain }; } },
+      const what = (match.length ? match : moves).slice(0, 3).map((m) => `${plain(m.amount)} ${m.token} from ${m.from} to ${m.to}`).join("; ") || "no coin or token transfer (a contract call only)";
+      return { answer: `${verified ? "Verified" : "Not verified"}: transaction ${hash} ${ok ? "succeeded" : "failed"} on ${chain} in block ${Number(r.blockNumber)}${time ? ` at ${time}` : ""}, sent by ${t.from} to ${t.to ?? "a new contract"}. ${!ok ? "No value moved because it failed." : `It moved ${what}.`} Fee ${plain(round(fee, 8))} ${CHAINS[chain].coin}; ${confirmations} confirmations.`, verified, success: ok, confirmations, transfers: moves, chain, block: Number(r.blockNumber), timestamp: time, from: t.from, to: t.to, fee_native: fee }; } },
 
   { slug: "contract-check", intents: ["SMART_CONTRACT_AUDIT_GENERAL"], title: "Contract Surface Check", about: "Automated first look at a deployed contract: verified source on Sourcify, upgradeable proxy, self-destruct and delegatecall. Not a full audit.",
     params: [{ name: "address", desc: "Contract address", required: true }, { name: "chain", desc: "Chain name, default ethereum" }], label: "risk_level", sample: { address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }, source: "public RPC, sourcify.dev",
@@ -230,13 +290,24 @@ export const MORE: Cap[] = [
       const s = await http(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.key)}`, { ttl: 86_400_000 });
       return { answer: s.extract, title: s.title, url: s.content_urls?.desktop?.page, sources: [s.content_urls?.desktop?.page] }; } },
 
-  { slug: "biomed-research", intents: ["RESEARCH_QUERY_GENERAL"], title: "Life Science Literature Answer", about: "The most relevant life science papers on a research question, with the leading abstract, from Europe PMC.",
-    params: [{ name: "question", desc: "The research question", required: true }], label: "source_count", sample: { question: "Does vitamin D supplementation reduce fracture risk?" }, source: "ebi.ac.uk Europe PMC",
-    async run(a) { const q = need(a, "question").slice(0, 200); const terms = [...words(q)].filter((w) => !["does", "how", "why", "are", "can", "with", "from"].includes(w)).join(" AND ");
-      const j = await http(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=5&query=${encodeURIComponent(`${terms.split(" AND ").map((t) => `(TITLE:${t} OR ABSTRACT:${t})`).join(" AND ")} AND HAS_ABSTRACT:y`)}`, { ttl: 3_600_000 });
-      const r: any[] = j.resultList?.result ?? []; if (!r.length) throw new NoData("no life science literature matches that question");
-      const sources = r.map((x) => `${x.title} (${x.pubYear}${x.doi ? `, doi ${x.doi}` : ""})`);
-      return { answer: `${j.hitCount} papers match. Most relevant: ${clip(sources[0])} Its abstract: ${clip(r[0].abstractText?.replace(/<[^>]+>/g, ""), 700)}`, source_count: r.length, sources, brief: sources.slice(0, 3).join(" | ") }; } },
+  { slug: "biomed-research", intents: ["RESEARCH_QUERY_GENERAL"], title: "Research Question Answer", about: "Answers a research question with identifiers: a clinical trial record by NCT number from ClinicalTrials.gov, the journal and year of a named paper, or the most relevant literature with its leading abstract from Europe PMC.",
+    params: [{ name: "question", desc: "The research question", required: true }], label: "source_count", sample: { question: "Does vitamin D supplementation reduce fracture risk?" }, source: "clinicaltrials.gov, ebi.ac.uk Europe PMC",
+    async run(a) { const q = need(a, "question").slice(0, 400);
+      const nct = q.match(/NCT\d{8}/i)?.[0]?.toUpperCase();
+      if (nct) { const p = (await http(`https://clinicaltrials.gov/api/v2/studies/${nct}`, { ttl: 3_600_000 })).protocolSection;
+        const st = p.statusModule, d = p.designModule ?? {}, lead = p.sponsorCollaboratorsModule?.leadSponsor?.name, url = `https://clinicaltrials.gov/study/${nct}`;
+        const phase = (d.phases ?? []).join("/").replace(/PHASE/g, "Phase ") || "not applicable"; const cond = (p.conditionsModule?.conditions ?? []).slice(0, 5).join(", ");
+        return { answer: `${nct}, "${p.identificationModule.briefTitle}": status ${st.overallStatus.replace(/_/g, " ").toLowerCase()}, ${phase}, ${(d.studyType ?? "").toLowerCase()} study, enrollment ${d.enrollmentInfo?.count ?? "not stated"} (${(d.enrollmentInfo?.type ?? "").toLowerCase()}), conditions ${cond}, lead sponsor ${lead}, last updated ${st.lastUpdatePostDateStruct?.date}. ${url}`, source_count: 1, sources: [url], brief: `${nct}: ${st.overallStatus}, ${phase}, ${lead}` }; }
+      const named = q.match(/["“]([^"”]{20,})["”]/)?.[1];
+      const find = async (query: string) => (await http(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=5&query=${encodeURIComponent(query)}`, { ttl: 3_600_000 }));
+      if (named) { const w = (await find(`TITLE:"${named}"`)).resultList?.result?.[0];
+        if (w) { const journal = w.journalInfo?.journal?.title; const line = `"${w.title}" appeared in ${journal} and was first published in ${(w.firstPublicationDate ?? w.pubYear).slice(0, 4)}${w.doi ? `. DOI ${w.doi}` : ""}${w.pmid ? `, PMID ${w.pmid}` : ""}.`; return { answer: line, source_count: 1, sources: [line], brief: line }; } }
+      const terms = [...words(q)].filter((w) => !["does", "how", "why", "are", "can", "with", "from", "that", "say", "which", "their", "your", "answer", "support", "identifiers", "doi", "pmid", "verify", "differ", "did", "and", "observational", "randomised", "randomized", "evidence", "agree", "disagree", "study", "studies", "design", "designs", "findings", "plus", "say", "give", "research"].includes(w)).slice(0, 8);
+      let j = await find(`${terms.map((t) => `(TITLE:${t} OR ABSTRACT:${t})`).join(" AND ")} AND HAS_ABSTRACT:y`);
+      if (!j.resultList?.result?.length) j = await find(`${terms.join(" ")} AND HAS_ABSTRACT:y`);
+      const r: any[] = j.resultList?.result ?? []; if (!r.length || overlap(terms.join(" "), `${r[0].title} ${r[0].abstractText}`) < 0.4) throw new NoData("no literature or trial record answers that question");
+      const sources = r.map((x) => `${clip(x.title)} (${x.pubYear}${x.doi ? `, doi ${x.doi}` : ""}${x.pmid ? `, PMID ${x.pmid}` : ""})`);
+      return { answer: `${j.hitCount} papers match. Most relevant: ${sources[0]}. Its abstract: ${clip(r[0].abstractText, 800)}`, source_count: r.length, sources, brief: sources.slice(0, 3).join(" | ") }; } },
 
   { slug: "company-profile", intents: ["B2B_IDENTITY_ENRICHMENT_GENERAL"], title: "Company Profile", about: "Website, industry, headquarters and employee count of a company, from Wikidata (CC0).",
     params: [{ name: "company", desc: "Company name or web domain", required: true }], label: "employee_count", sample: { company: "Maersk" }, source: "wikidata.org (CC0)",
