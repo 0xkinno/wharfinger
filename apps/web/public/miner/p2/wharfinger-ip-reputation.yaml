@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-ip-reputation
 protocol: generic
 name: "Wharfinger IP Reputation"
-description: "Whether an IP address is on the Spamhaus DROP list or is a Tor exit, with exposed services and known vulnerabilities seen by Shodan InternetDB. Source: spamhaus.org DROP, torproject.org, internetdb.shodan.io."
+description: "Reputation verdict for an IP address from Spamhaus DROP, blocklist.de attack reports, StopForumSpam and the Tor exit list, with its owner, network, country and any exposed services with known vulnerabilities. Source: spamhaus.org DROP, api.blocklist.de, stopforumspam.org, torproject.org, internetdb.shodan.io, ipwho.is."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /ip-reputation
     external_path: /api/m/ip-reputation
     method: GET
-    description: "Whether an IP address is on the Spamhaus DROP list or is a Tor exit, with exposed services and known vulnerabilities seen by Shodan InternetDB. Source: spamhaus.org DROP, torproject.org, internetdb.shodan.io."
+    description: "Reputation verdict for an IP address from Spamhaus DROP, blocklist.de attack reports, StopForumSpam and the Tor exit list, with its owner, network, country and any exposed services with known vulnerabilities. Source: spamhaus.org DROP, api.blocklist.de, stopforumspam.org, torproject.org, internetdb.shodan.io, ipwho.is."
     intents: [THREAT_IP_REPUTATION_GENERAL]
     params:
       query:
@@ -31,5 +31,5 @@ semantics:
   supported_intents:
     - THREAT_IP_REPUTATION_GENERAL
 input_schema: {"type":"object","required":["ip"],"properties":{"ip":{"type":"string","description":"IPv4 address or host name"}}}
-output_schema: {"type":"object","properties":{"answer":{"type":"string"},"ip":{"type":"string"},"malicious":{"type":"boolean"},"risk_level":{"type":"string"},"tor_exit":{"type":"boolean"},"signals":{"type":"array"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"ip":{"type":"string"},"malicious":{"type":"boolean"},"risk_level":{"type":"string"},"tor_exit":{"type":"boolean"},"attack_reports":{"type":"number"},"spam_reports":{"type":"number"},"owner":{"type":"string"},"signals":{"type":"array"},"source":{"type":"string"}}}
 intent_mapping: {"THREAT_IP_REPUTATION_GENERAL":{"endpoint":"/ip-reputation","input":{"ip":{"how":"IPv4 address or host name"}},"output":{"answer":{"path":"answer"},"ip":{"path":"ip"},"malicious":{"path":"malicious"},"risk_level":{"path":"risk_level"}}}}

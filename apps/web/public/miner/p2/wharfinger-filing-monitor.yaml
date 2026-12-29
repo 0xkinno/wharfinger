@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-filing-monitor
 protocol: generic
 name: "Wharfinger US Federal Register Monitor"
-description: "Rules, proposed rules and notices naming a company, product or concern in the US Federal Register over a period. Source: federalregister.gov."
+description: "Rules, proposed rules and notices naming a company, product or concern in the US Federal Register over a stated day, month, quarter, year or recent span, with the count, titles and links. Source: federalregister.gov."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /filing-monitor
     external_path: /api/m/filing-monitor
     method: GET
-    description: "Rules, proposed rules and notices naming a company, product or concern in the US Federal Register over a period. Source: federalregister.gov."
+    description: "Rules, proposed rules and notices naming a company, product or concern in the US Federal Register over a stated day, month, quarter, year or recent span, with the count, titles and links. Source: federalregister.gov."
     intents: [REGULATORY_FILING_MONITOR_GENERAL]
     params:
       query:
@@ -36,5 +36,5 @@ semantics:
   supported_intents:
     - REGULATORY_FILING_MONITOR_GENERAL
 input_schema: {"type":"object","required":["entity"],"properties":{"entity":{"type":"string","description":"Company, product or concern"},"period":{"type":"string","description":"How far back, e.g. last 12 months"}}}
-output_schema: {"type":"object","properties":{"answer":{"type":"string"},"entity":{"type":"string"},"filing_count":{"type":"number"},"filings":{"type":"array"},"urls":{"type":"array"},"period_start":{"type":"string"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"entity":{"type":"string"},"filing_count":{"type":"number"},"filings":{"type":"array"},"urls":{"type":"array"},"period_start":{"type":"string"},"period_end":{"type":["string","number","null"]},"source":{"type":"string"}}}
 intent_mapping: {"REGULATORY_FILING_MONITOR_GENERAL":{"endpoint":"/filing-monitor","input":{"entity":{"from":"entity","how":"Company, product or concern"},"period":{"from":"period","how":"How far back, e.g. last 12 months"}},"output":{"entity":{"path":"entity"},"filing_count":{"path":"filing_count"},"filings":{"path":"filings"},"urls":{"path":"urls"},"answer":{"path":"answer"}}}}

@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-delay-risk
 protocol: generic
 name: "Wharfinger Shipment Delay Risk"
-description: "Delay risk for a route such as Shanghai to Rotterdam, from the three day weather forecast at both ends and port traffic pressure. Source: api.open-meteo.com, IMF PortWatch, Fintraffic."
+description: "Delay risk for a route or place, such as Shanghai to Rotterdam, from the three day weather forecast, port traffic pressure and canal or Red Sea exposure. Port codes are accepted. Source: api.open-meteo.com, IMF PortWatch, Fintraffic."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /delay-risk
     external_path: /api/m/delay-risk
     method: GET
-    description: "Delay risk for a route such as Shanghai to Rotterdam, from the three day weather forecast at both ends and port traffic pressure. Source: api.open-meteo.com, IMF PortWatch, Fintraffic."
+    description: "Delay risk for a route or place, such as Shanghai to Rotterdam, from the three day weather forecast, port traffic pressure and canal or Red Sea exposure. Port codes are accepted. Source: api.open-meteo.com, IMF PortWatch, Fintraffic."
     intents: [SHIPMENT_DELAY_RISK_GENERAL]
     params:
       query:

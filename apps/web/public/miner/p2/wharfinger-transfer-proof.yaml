@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-transfer-proof
 protocol: generic
 name: "Wharfinger Transfer Verification"
-description: "Whether a transaction really moved the stated token amount to the stated recipient, from the receipt logs, with confirmations. Source: public RPC."
+description: "Whether a transaction succeeded and really moved the stated amount to the stated recipient, with block, time, sender, transfers, fee and confirmations, on six EVM chains. Source: public RPC."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /transfer-proof
     external_path: /api/m/transfer-proof
     method: GET
-    description: "Whether a transaction really moved the stated token amount to the stated recipient, from the receipt logs, with confirmations. Source: public RPC."
+    description: "Whether a transaction succeeded and really moved the stated amount to the stated recipient, with block, time, sender, transfers, fee and confirmations, on six EVM chains. Source: public RPC."
     intents: [CRYPTO_TRANSFER_VERIFY_GENERAL]
     params:
       query:
@@ -44,5 +44,5 @@ semantics:
   supported_intents:
     - CRYPTO_TRANSFER_VERIFY_GENERAL
 input_schema: {"type":"object","required":["tx_hash"],"properties":{"tx_hash":{"type":"string","description":"Transaction hash"},"chain":{"type":"string","description":"Chain name, default ethereum"},"recipient":{"type":"string","description":"Expected recipient address"},"amount":{"type":"string","description":"Expected amount in token units"}}}
-output_schema: {"type":"object","properties":{"answer":{"type":"string"},"verified":{"type":"boolean"},"success":{"type":"boolean"},"confirmations":{"type":"number"},"transfers":{"type":"array"},"chain":{"type":"string"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"verified":{"type":"boolean"},"success":{"type":"boolean"},"confirmations":{"type":"number"},"transfers":{"type":"array"},"chain":{"type":"string"},"block":{"type":"number"},"timestamp":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"},"fee_native":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"CRYPTO_TRANSFER_VERIFY_GENERAL":{"endpoint":"/transfer-proof","input":{"tx_hash":{"how":"Transaction hash"}},"output":{"answer":{"path":"answer"},"verified":{"path":"verified"},"success":{"path":"success"},"confirmations":{"path":"confirmations"}}}}

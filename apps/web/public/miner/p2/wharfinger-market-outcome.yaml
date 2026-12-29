@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-market-outcome
 protocol: generic
 name: "Wharfinger Prediction Market Resolution"
-description: "How an event question resolved, or where it stands, according to the matching Polymarket market. Source: gamma-api.polymarket.com."
+description: "How an event resolved: earthquake conditions from the USGS catalogue, match results from TheSportsDB, market questions from Polymarket, and other past events from Wikipedia. Source: earthquake.usgs.gov, thesportsdb.com, gamma-api.polymarket.com, en.wikipedia.org (CC BY-SA 4.0)."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /market-outcome
     external_path: /api/m/market-outcome
     method: GET
-    description: "How an event question resolved, or where it stands, according to the matching Polymarket market. Source: gamma-api.polymarket.com."
+    description: "How an event resolved: earthquake conditions from the USGS catalogue, match results from TheSportsDB, market questions from Polymarket, and other past events from Wikipedia. Source: earthquake.usgs.gov, thesportsdb.com, gamma-api.polymarket.com, en.wikipedia.org (CC BY-SA 4.0)."
     intents: [EVENT_OUTCOME_RESOLUTION_GENERAL]
     params:
       query:
