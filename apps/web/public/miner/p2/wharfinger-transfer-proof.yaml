@@ -1,0 +1,48 @@
+version: "1"
+kind: miner
+slug: wharfinger-transfer-proof
+protocol: generic
+name: "Wharfinger Transfer Verification"
+description: "Whether a transaction really moved the stated token amount to the stated recipient, from the receipt logs, with confirmations. Source: public RPC."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /transfer-proof
+    external_path: /api/m/transfer-proof
+    method: GET
+    description: "Whether a transaction really moved the stated token amount to the stated recipient, from the receipt logs, with confirmations. Source: public RPC."
+    intents: [CRYPTO_TRANSFER_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: tx_hash
+            type: string
+            intents: ["*"]
+            description: "Transaction hash"
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain name, default ethereum"
+          - name: recipient
+            type: string
+            intents: ["*"]
+            description: "Expected recipient address"
+          - name: amount
+            type: string
+            intents: ["*"]
+            description: "Expected amount in token units"
+semantics:
+  signal_mapping:
+    label_field: verified
+  supported_intents:
+    - CRYPTO_TRANSFER_VERIFY_GENERAL
+input_schema: {"type":"object","required":["tx_hash"],"properties":{"tx_hash":{"type":"string","description":"Transaction hash"},"chain":{"type":"string","description":"Chain name, default ethereum"},"recipient":{"type":"string","description":"Expected recipient address"},"amount":{"type":"string","description":"Expected amount in token units"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"verified":{"type":"boolean"},"success":{"type":"boolean"},"confirmations":{"type":"number"},"transfers":{"type":"array"},"chain":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"CRYPTO_TRANSFER_VERIFY_GENERAL":{"endpoint":"/transfer-proof","input":{"tx_hash":{"how":"Transaction hash"}},"output":{"answer":{"path":"answer"},"verified":{"path":"verified"},"success":{"path":"success"},"confirmations":{"path":"confirmations"}}}}

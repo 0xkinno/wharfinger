@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-domain-age
+protocol: generic
+name: "Wharfinger Domain Fraud Signals"
+description: "Fraud signals for a website or email address: how long the domain has been registered, whether it can receive mail, and disposable providers. Source: rdap.org, dns.google."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /domain-age
+    external_path: /api/m/domain-age
+    method: GET
+    description: "Fraud signals for a website or email address: how long the domain has been registered, whether it can receive mail, and disposable providers. Source: rdap.org, dns.google."
+    intents: [FRAUD_RISK_GENERAL]
+    params:
+      query:
+        required:
+          - name: target
+            type: string
+            intents: ["*"]
+            description: "Domain, URL or email address"
+semantics:
+  signal_mapping:
+    label_field: risk_score
+  supported_intents:
+    - FRAUD_RISK_GENERAL
+input_schema: {"type":"object","required":["target"],"properties":{"target":{"type":"string","description":"Domain, URL or email address"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"domain":{"type":"string"},"risk_level":{"type":"string"},"risk_score":{"type":"number"},"signals":{"type":"array"},"registered_on":{"type":"string"},"age_days":{"type":"number"},"source":{"type":"string"}}}
+intent_mapping: {"FRAUD_RISK_GENERAL":{"endpoint":"/domain-age","input":{"target":{"how":"Domain, URL or email address"}},"output":{"risk_level":{"path":"risk_level"},"risk_score":{"path":"risk_score"},"signals":{"path":"signals"},"answer":{"path":"answer"}}}}

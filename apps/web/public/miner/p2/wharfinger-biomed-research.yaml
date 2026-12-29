@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-biomed-research
+protocol: generic
+name: "Wharfinger Life Science Literature Answer"
+description: "The most relevant life science papers on a research question, with the leading abstract, from Europe PMC. Source: ebi.ac.uk Europe PMC."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /biomed-research
+    external_path: /api/m/biomed-research
+    method: GET
+    description: "The most relevant life science papers on a research question, with the leading abstract, from Europe PMC. Source: ebi.ac.uk Europe PMC."
+    intents: [RESEARCH_QUERY_GENERAL]
+    params:
+      query:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: "The research question"
+semantics:
+  signal_mapping:
+    label_field: source_count
+  supported_intents:
+    - RESEARCH_QUERY_GENERAL
+input_schema: {"type":"object","required":["question"],"properties":{"question":{"type":"string","description":"The research question"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"source_count":{"type":"number"},"sources":{"type":"array"},"brief":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"RESEARCH_QUERY_GENERAL":{"endpoint":"/biomed-research","input":{"question":{"from":"question","how":"The research question"}},"output":{"answer":{"path":"answer"},"source_count":{"path":"source_count"},"sources":{"path":"sources"},"brief":{"path":"brief"}}}}

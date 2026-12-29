@@ -1,0 +1,40 @@
+version: "1"
+kind: miner
+slug: wharfinger-grammar
+protocol: generic
+name: "Wharfinger Grammar and Spelling Check"
+description: "Finds spelling and grammar errors in a text and returns the corrected version, using LanguageTool. Source: api.languagetool.org."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /grammar
+    external_path: /api/m/grammar
+    method: GET
+    description: "Finds spelling and grammar errors in a text and returns the corrected version, using LanguageTool. Source: api.languagetool.org."
+    intents: [GRAMMAR_SPELL_CHECK_GENERAL]
+    params:
+      query:
+        required:
+          - name: text
+            type: string
+            intents: ["*"]
+            description: "Text to check"
+        optional:
+          - name: language
+            type: string
+            intents: ["*"]
+            description: "Language code, default auto"
+semantics:
+  signal_mapping:
+    label_field: error_count
+  supported_intents:
+    - GRAMMAR_SPELL_CHECK_GENERAL
+input_schema: {"type":"object","required":["text"],"properties":{"text":{"type":"string","description":"Text to check"},"language":{"type":"string","description":"Language code, default auto"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"corrected":{"type":"string"},"error_count":{"type":"number"},"errors":{"type":"array"},"source":{"type":"string"}}}
+intent_mapping: {"GRAMMAR_SPELL_CHECK_GENERAL":{"endpoint":"/grammar","input":{"text":{"how":"Text to check"}},"output":{"answer":{"path":"answer"},"corrected":{"path":"corrected"},"error_count":{"path":"error_count"},"errors":{"path":"errors"}}}}

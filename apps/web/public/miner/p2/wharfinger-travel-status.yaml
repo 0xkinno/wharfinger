@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-travel-status
+protocol: generic
+name: "Wharfinger Travel Disruption"
+description: "Current FAA delays at United States airports, and delays of Finnish trains by train number. Source: nasstatus.faa.gov, rata.digitraffic.fi."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /travel-status
+    external_path: /api/m/travel-status
+    method: GET
+    description: "Current FAA delays at United States airports, and delays of Finnish trains by train number. Source: nasstatus.faa.gov, rata.digitraffic.fi."
+    intents: [TRAVEL_DISRUPTION_GENERAL]
+    params:
+      query:
+        required:
+          - name: route_or_flight
+            type: string
+            intents: ["*"]
+            description: "US airport code or Finnish train number"
+semantics:
+  signal_mapping:
+    label_field: disrupted
+  supported_intents:
+    - TRAVEL_DISRUPTION_GENERAL
+input_schema: {"type":"object","required":["route_or_flight"],"properties":{"route_or_flight":{"type":"string","description":"US airport code or Finnish train number"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"route_or_flight":{"type":"string"},"disrupted":{"type":"boolean"},"status":{"type":"string"},"delay_minutes":{"type":["string","number","null"]},"reason":{"type":["string","number","null"]},"source":{"type":"string"}}}
+intent_mapping: {"TRAVEL_DISRUPTION_GENERAL":{"endpoint":"/travel-status","input":{"route_or_flight":{"from":"route_or_flight","how":"US airport code or Finnish train number"}},"output":{"route_or_flight":{"path":"route_or_flight"},"disrupted":{"path":"disrupted"},"status":{"path":"status"},"delay_minutes":{"path":"delay_minutes"},"reason":{"path":"reason"},"answer":{"path":"answer"}}}}

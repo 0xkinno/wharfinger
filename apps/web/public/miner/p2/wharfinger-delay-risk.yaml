@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-delay-risk
+protocol: generic
+name: "Wharfinger Shipment Delay Risk"
+description: "Delay risk for a route such as Shanghai to Rotterdam, from the three day weather forecast at both ends and port traffic pressure. Source: api.open-meteo.com, IMF PortWatch, Fintraffic."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /delay-risk
+    external_path: /api/m/delay-risk
+    method: GET
+    description: "Delay risk for a route such as Shanghai to Rotterdam, from the three day weather forecast at both ends and port traffic pressure. Source: api.open-meteo.com, IMF PortWatch, Fintraffic."
+    intents: [SHIPMENT_DELAY_RISK_GENERAL]
+    params:
+      query:
+        required:
+          - name: shipment
+            type: string
+            intents: ["*"]
+            description: "Route, e.g. Shanghai to Rotterdam"
+semantics:
+  signal_mapping:
+    label_field: delay_probability
+  supported_intents:
+    - SHIPMENT_DELAY_RISK_GENERAL
+input_schema: {"type":"object","required":["shipment"],"properties":{"shipment":{"type":"string","description":"Route, e.g. Shanghai to Rotterdam"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"risk_level":{"type":"string"},"delay_probability":{"type":"number"},"factors":{"type":"array"},"summary":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"SHIPMENT_DELAY_RISK_GENERAL":{"endpoint":"/delay-risk","input":{"shipment":{"from":"shipment","how":"Route, e.g. Shanghai to Rotterdam"}},"output":{"risk_level":{"path":"risk_level"},"delay_probability":{"path":"delay_probability"},"factors":{"path":"factors"},"summary":{"path":"summary"},"answer":{"path":"answer"}}}}

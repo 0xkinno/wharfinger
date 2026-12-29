@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-market-outcome
+protocol: generic
+name: "Wharfinger Prediction Market Resolution"
+description: "How an event question resolved, or where it stands, according to the matching Polymarket market. Source: gamma-api.polymarket.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /market-outcome
+    external_path: /api/m/market-outcome
+    method: GET
+    description: "How an event question resolved, or where it stands, according to the matching Polymarket market. Source: gamma-api.polymarket.com."
+    intents: [EVENT_OUTCOME_RESOLUTION_GENERAL]
+    params:
+      query:
+        required:
+          - name: event
+            type: string
+            intents: ["*"]
+            description: "The event or question to resolve"
+semantics:
+  signal_mapping:
+    label_field: outcome
+  supported_intents:
+    - EVENT_OUTCOME_RESOLUTION_GENERAL
+input_schema: {"type":"object","required":["event"],"properties":{"event":{"type":"string","description":"The event or question to resolve"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"event":{"type":"string"},"outcome":{"type":"string"},"resolved_yes":{"type":"boolean"},"winner":{"type":"string"},"resolved_at":{"type":"string"},"sources":{"type":"array"},"source":{"type":"string"}}}
+intent_mapping: {"EVENT_OUTCOME_RESOLUTION_GENERAL":{"endpoint":"/market-outcome","input":{"event":{"from":"event","how":"The event or question to resolve"}},"output":{"event":{"path":"event"},"outcome":{"path":"outcome"},"resolved_yes":{"path":"resolved_yes"},"winner":{"path":"winner"},"resolved_at":{"path":"resolved_at"},"sources":{"path":"sources"},"answer":{"path":"answer"}}}}

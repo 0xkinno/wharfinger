@@ -1,0 +1,40 @@
+version: "1"
+kind: miner
+slug: wharfinger-tx-risk
+protocol: generic
+name: "Wharfinger Transaction Risk Signals"
+description: "Risk signals for a mined transaction: OFAC-listed counterparties, failure, unlimited token approvals, fresh recipients and contract creation. Source: public RPC, treasury.gov OFAC SDN."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /tx-risk
+    external_path: /api/m/tx-risk
+    method: GET
+    description: "Risk signals for a mined transaction: OFAC-listed counterparties, failure, unlimited token approvals, fresh recipients and contract creation. Source: public RPC, treasury.gov OFAC SDN."
+    intents: [TRANSACTION_RISK_GENERAL]
+    params:
+      query:
+        required:
+          - name: transaction
+            type: string
+            intents: ["*"]
+            description: "Transaction hash"
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain name, default ethereum"
+semantics:
+  signal_mapping:
+    label_field: risk_score
+  supported_intents:
+    - TRANSACTION_RISK_GENERAL
+input_schema: {"type":"object","required":["transaction"],"properties":{"transaction":{"type":"string","description":"Transaction hash"},"chain":{"type":"string","description":"Chain name, default ethereum"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"risk_level":{"type":"string"},"risk_score":{"type":"number"},"signals":{"type":"array"},"summary":{"type":"string"},"chain":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"TRANSACTION_RISK_GENERAL":{"endpoint":"/tx-risk","input":{"transaction":{"from":"transaction","how":"Transaction hash"}},"output":{"risk_level":{"path":"risk_level"},"risk_score":{"path":"risk_score"},"signals":{"path":"signals"},"summary":{"path":"summary"},"answer":{"path":"answer"}}}}

@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-vessel-position
+protocol: generic
+name: "Wharfinger Vessel Position (Baltic AIS)"
+description: "Latest AIS position, speed and course of a vessel in and around Finnish waters, from Fintraffic Digitraffic (CC BY 4.0). Source: meri.digitraffic.fi."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /vessel-position
+    external_path: /api/m/vessel-position
+    method: GET
+    description: "Latest AIS position, speed and course of a vessel in and around Finnish waters, from Fintraffic Digitraffic (CC BY 4.0). Source: meri.digitraffic.fi."
+    intents: [VESSEL_TELEMETRY_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: vessel
+            type: string
+            intents: ["*"]
+            description: "Vessel name, MMSI or IMO"
+semantics:
+  signal_mapping:
+    label_field: speed_knots
+  supported_intents:
+    - VESSEL_TELEMETRY_VERIFY_GENERAL
+input_schema: {"type":"object","required":["vessel"],"properties":{"vessel":{"type":"string","description":"Vessel name, MMSI or IMO"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"vessel":{"type":"string"},"speed_knots":{"type":"number"},"latitude":{"type":"number"},"longitude":{"type":"number"},"course_deg":{"type":"number"},"observed_at":{"type":"string"},"mmsi":{"type":"number"},"imo":{"type":"number"},"source":{"type":"string"}}}
+intent_mapping: {"VESSEL_TELEMETRY_VERIFY_GENERAL":{"endpoint":"/vessel-position","input":{"vessel":{"from":"vessel","how":"Vessel name, MMSI or IMO"}},"output":{"vessel":{"path":"vessel"},"speed_knots":{"path":"speed_knots"},"latitude":{"path":"latitude"},"longitude":{"path":"longitude"},"course_deg":{"path":"course_deg"},"observed_at":{"path":"observed_at"},"answer":{"path":"answer"}}}}

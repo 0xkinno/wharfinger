@@ -1,0 +1,40 @@
+version: "1"
+kind: miner
+slug: wharfinger-sensor-reading
+protocol: generic
+name: "Wharfinger River Gauge and Road Weather Sensors"
+description: "Latest reading of a USGS river gauge (discharge, gauge height, water temperature) or a Finnish road weather station. Source: waterservices.usgs.gov, tie.digitraffic.fi."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /sensor-reading
+    external_path: /api/m/sensor-reading
+    method: GET
+    description: "Latest reading of a USGS river gauge (discharge, gauge height, water temperature) or a Finnish road weather station. Source: waterservices.usgs.gov, tie.digitraffic.fi."
+    intents: [SENSOR_TELEMETRY_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: sensor
+            type: string
+            intents: ["*"]
+            description: "USGS site number (8 to 15 digits) or Digitraffic station id"
+        optional:
+          - name: metric
+            type: string
+            intents: ["*"]
+            description: "discharge, height, water temperature, air temperature or wind"
+semantics:
+  signal_mapping:
+    label_field: value
+  supported_intents:
+    - SENSOR_TELEMETRY_VERIFY_GENERAL
+input_schema: {"type":"object","required":["sensor"],"properties":{"sensor":{"type":"string","description":"USGS site number (8 to 15 digits) or Digitraffic station id"},"metric":{"type":"string","description":"discharge, height, water temperature, air temperature or wind"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"sensor":{"type":"string"},"metric":{"type":"string"},"value":{"type":"number"},"unit":{"type":"string"},"observed_at":{"type":"string"},"site_name":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"SENSOR_TELEMETRY_VERIFY_GENERAL":{"endpoint":"/sensor-reading","input":{"sensor":{"from":"sensor","how":"USGS site number (8 to 15 digits) or Digitraffic station id"},"metric":{"from":"metric","how":"discharge, height, water temperature, air temperature or wind"}},"output":{"sensor":{"path":"sensor"},"metric":{"path":"metric"},"value":{"path":"value"},"unit":{"path":"unit"},"observed_at":{"path":"observed_at"},"answer":{"path":"answer"}}}}

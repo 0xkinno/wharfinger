@@ -1,0 +1,40 @@
+version: "1"
+kind: miner
+slug: wharfinger-page-extract
+protocol: generic
+name: "Wharfinger Content Extraction"
+description: "Extracts the title, readable text, emails, dates and amounts from a public web page or from text you provide. Source: the page itself."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /page-extract
+    external_path: /api/m/page-extract
+    method: GET
+    description: "Extracts the title, readable text, emails, dates and amounts from a public web page or from text you provide. Source: the page itself."
+    intents: [CONTENT_EXTRACTION_GENERAL]
+    params:
+      query:
+        required:
+          - name: content
+            type: string
+            intents: ["*"]
+            description: "A public URL, or the text itself"
+        optional:
+          - name: fields
+            type: string
+            intents: ["*"]
+            description: "What to extract, e.g. title, dates, amounts"
+semantics:
+  signal_mapping:
+    label_field: title
+  supported_intents:
+    - CONTENT_EXTRACTION_GENERAL
+input_schema: {"type":"object","required":["content"],"properties":{"content":{"type":"string","description":"A public URL, or the text itself"},"fields":{"type":"string","description":"What to extract, e.g. title, dates, amounts"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"title":{"type":"string"},"content":{"type":"string"},"url":{"type":"string"},"entities":{"type":"array"},"brief":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"CONTENT_EXTRACTION_GENERAL":{"endpoint":"/page-extract","input":{"content":{"from":"content","how":"A public URL, or the text itself"},"fields":{"from":"fields","how":"What to extract, e.g. title, dates, amounts"}},"output":{"title":{"path":"title"},"content":{"path":"content"},"url":{"path":"url"},"entities":{"path":"entities"},"brief":{"path":"brief"},"answer":{"path":"answer"}}}}

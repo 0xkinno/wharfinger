@@ -1,0 +1,40 @@
+version: "1"
+kind: miner
+slug: wharfinger-chain-presence
+protocol: generic
+name: "Wharfinger Cross-Chain State"
+description: "The state of an address (balance, transaction count, contract or wallet) or the location of a transaction across several chains. Source: public RPC."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /chain-presence
+    external_path: /api/m/chain-presence
+    method: GET
+    description: "The state of an address (balance, transaction count, contract or wallet) or the location of a transaction across several chains. Source: public RPC."
+    intents: [CROSS_CHAIN_STATE_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: reference
+            type: string
+            intents: ["*"]
+            description: "Address or transaction hash"
+        optional:
+          - name: chains
+            type: string
+            intents: ["*"]
+            description: "Chains to check, comma separated"
+semantics:
+  signal_mapping:
+    label_field: status
+  supported_intents:
+    - CROSS_CHAIN_STATE_VERIFY_GENERAL
+input_schema: {"type":"object","required":["reference"],"properties":{"reference":{"type":"string","description":"Address or transaction hash"},"chains":{"type":"string","description":"Chains to check, comma separated"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"address":{"type":"string"},"status":{"type":"string"},"chains":{"type":"array"},"consistent":{"type":"boolean"},"summary":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"CROSS_CHAIN_STATE_VERIFY_GENERAL":{"endpoint":"/chain-presence","input":{"reference":{"from":"reference","how":"Address or transaction hash"},"chains":{"from":"chains","how":"Chains to check, comma separated"}},"output":{"address":{"path":"address"},"status":{"path":"status"},"chains":{"path":"chains"},"consistent":{"path":"consistent"},"summary":{"path":"summary"},"answer":{"path":"answer"}}}}

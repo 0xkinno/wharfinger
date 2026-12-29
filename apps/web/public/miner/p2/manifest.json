@@ -298,5 +298,189 @@
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-port-congestion.yaml",
     "yaml_hash": "0x3dddb2c655fc76a16b1a7fe5c516d9ca4859afeee521dc15ff9b585a83cd7b55"
+  },
+  {
+    "slug": "wharfinger-match-score",
+    "intents": [
+      "SPORTS_SCORE_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-match-score.yaml",
+    "yaml_hash": "0x64ec561e28790598c953183160946820c2b11da8df62dc76a6bba816ed9a0b54"
+  },
+  {
+    "slug": "wharfinger-filing-monitor",
+    "intents": [
+      "REGULATORY_FILING_MONITOR_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-filing-monitor.yaml",
+    "yaml_hash": "0xbff8787dd44279a4c3f9230109d7055f43339fcc23797f2007452e7ee646b534"
+  },
+  {
+    "slug": "wharfinger-power-price",
+    "intents": [
+      "GRID_POWER_PRICE_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-power-price.yaml",
+    "yaml_hash": "0x02a3fd490d25f9d4041c78cafdc91def7e41001dcb7d384b7c71eb03bbec434e"
+  },
+  {
+    "slug": "wharfinger-holder-count",
+    "intents": [
+      "TOKEN_HOLDER_COUNT_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-holder-count.yaml",
+    "yaml_hash": "0xb987e8ea9eefecd847f2dfb72ff613f9cd4195947129e9a8fde4ebbd7f39c044"
+  },
+  {
+    "slug": "wharfinger-tx-risk",
+    "intents": [
+      "TRANSACTION_RISK_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-tx-risk.yaml",
+    "yaml_hash": "0x322939c4500b577dfe18fba5085481fb455228b3224000a76de304bd86c7ef54"
+  },
+  {
+    "slug": "wharfinger-ip-reputation",
+    "intents": [
+      "THREAT_IP_REPUTATION_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-ip-reputation.yaml",
+    "yaml_hash": "0x5af6262cfac58d5a4efd4c2fc4f995e78d15907564c65d1aede6523bd8a6f242"
+  },
+  {
+    "slug": "wharfinger-file-hash",
+    "intents": [
+      "MALWARE_DETECTION_HASH"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-file-hash.yaml",
+    "yaml_hash": "0xc18b7371ed05b2500e17a13fc0830a15ef87bdc8257f7023d57f6ca204832950"
+  },
+  {
+    "slug": "wharfinger-port-exposure",
+    "intents": [
+      "PORT_SCAN_AUDIT_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-port-exposure.yaml",
+    "yaml_hash": "0x5eb7aba6167882ae12bd7592a3f30c2f8c90339b7923f9e96b1de67af6f389a5"
+  },
+  {
+    "slug": "wharfinger-translate",
+    "intents": [
+      "LANGUAGE_TRANSLATION_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-translate.yaml",
+    "yaml_hash": "0xb9463b0c2ffc07174a17fc39e2993415338c9844544a9cac345ddd6629aff554"
+  },
+  {
+    "slug": "wharfinger-grammar",
+    "intents": [
+      "GRAMMAR_SPELL_CHECK_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-grammar.yaml",
+    "yaml_hash": "0x91c3c6844f0b10852ece03bc4455d6b95cc7d621cd615fa97006ecdcf32e2437"
+  },
+  {
+    "slug": "wharfinger-page-extract",
+    "intents": [
+      "CONTENT_EXTRACTION_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-page-extract.yaml",
+    "yaml_hash": "0xd3ec6d2902330f3c2e7e5a518f00c3251e516aedb0892d233c1dcaff7d02d4c3"
+  },
+  {
+    "slug": "wharfinger-market-outcome",
+    "intents": [
+      "EVENT_OUTCOME_RESOLUTION_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-market-outcome.yaml",
+    "yaml_hash": "0x9390c98634cf260cf506478955eeaef3fa25478fa63e9db323341985ac9eb935"
+  },
+  {
+    "slug": "wharfinger-delay-risk",
+    "intents": [
+      "SHIPMENT_DELAY_RISK_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-delay-risk.yaml",
+    "yaml_hash": "0x2de5b3e27a0a8dd715a556d3678a3cfbe7f32011ada0ff0a26d75e7862075389"
+  },
+  {
+    "slug": "wharfinger-travel-status",
+    "intents": [
+      "TRAVEL_DISRUPTION_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-travel-status.yaml",
+    "yaml_hash": "0xea8cd604712107349bc803ca76e64e64c6e69935221040dc2a7d63e1330c3480"
+  },
+  {
+    "slug": "wharfinger-vessel-position",
+    "intents": [
+      "VESSEL_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-vessel-position.yaml",
+    "yaml_hash": "0xff5ef4027e9db1b59f99970340f075240b7325c3035d9f02e4cdb53022107638"
+  },
+  {
+    "slug": "wharfinger-sensor-reading",
+    "intents": [
+      "SENSOR_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-sensor-reading.yaml",
+    "yaml_hash": "0x53bfe805016581216f67bdd6880a88be89bbc3506cbd23db537b5d97da307815"
+  },
+  {
+    "slug": "wharfinger-transfer-proof",
+    "intents": [
+      "CRYPTO_TRANSFER_VERIFY_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-transfer-proof.yaml",
+    "yaml_hash": "0x440c086472151c014992813b1b04420d9ea031e65c5821d78b4846489e2452ea"
+  },
+  {
+    "slug": "wharfinger-contract-check",
+    "intents": [
+      "SMART_CONTRACT_AUDIT_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-contract-check.yaml",
+    "yaml_hash": "0xa0193c4ef2f53b58d6c74c2388836cc6bc8161f4ee55b0bb4887da9f034dba98"
+  },
+  {
+    "slug": "wharfinger-encyclopedia",
+    "intents": [
+      "QUESTION_ANSWERING_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-encyclopedia.yaml",
+    "yaml_hash": "0x18fcf0b2136bfd671a69017d1ade18bc2c42a0197f4573ac6d392f6fad2dc111"
+  },
+  {
+    "slug": "wharfinger-biomed-research",
+    "intents": [
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-biomed-research.yaml",
+    "yaml_hash": "0x124f6971c9ff9b304cbfd3d6eb19a11063c659c87fe2c43d77b5c22ec599a538"
+  },
+  {
+    "slug": "wharfinger-company-profile",
+    "intents": [
+      "B2B_IDENTITY_ENRICHMENT_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-company-profile.yaml",
+    "yaml_hash": "0x4099a0838d0cecd8f996c725da6f0a9bf4dd765e0b4a6c81f0683baf1da64856"
+  },
+  {
+    "slug": "wharfinger-chain-presence",
+    "intents": [
+      "CROSS_CHAIN_STATE_VERIFY_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-chain-presence.yaml",
+    "yaml_hash": "0x05090b4f61cd704023d8e63ef1898170c8050e9c8ecf8bcb77806a7abfb91fce"
+  },
+  {
+    "slug": "wharfinger-domain-age",
+    "intents": [
+      "FRAUD_RISK_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-domain-age.yaml",
+    "yaml_hash": "0xf0c6ce153a6c62c44b17248c7d0d9a3ad25e23b427c705f10667360555bb7e0e"
   }
 ]

@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-ip-reputation
+protocol: generic
+name: "Wharfinger IP Reputation"
+description: "Whether an IP address is on the Spamhaus DROP list or is a Tor exit, with exposed services and known vulnerabilities seen by Shodan InternetDB. Source: spamhaus.org DROP, torproject.org, internetdb.shodan.io."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /ip-reputation
+    external_path: /api/m/ip-reputation
+    method: GET
+    description: "Whether an IP address is on the Spamhaus DROP list or is a Tor exit, with exposed services and known vulnerabilities seen by Shodan InternetDB. Source: spamhaus.org DROP, torproject.org, internetdb.shodan.io."
+    intents: [THREAT_IP_REPUTATION_GENERAL]
+    params:
+      query:
+        required:
+          - name: ip
+            type: string
+            intents: ["*"]
+            description: "IPv4 address or host name"
+semantics:
+  signal_mapping:
+    label_field: malicious
+  supported_intents:
+    - THREAT_IP_REPUTATION_GENERAL
+input_schema: {"type":"object","required":["ip"],"properties":{"ip":{"type":"string","description":"IPv4 address or host name"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"ip":{"type":"string"},"malicious":{"type":"boolean"},"risk_level":{"type":"string"},"tor_exit":{"type":"boolean"},"signals":{"type":"array"},"source":{"type":"string"}}}
+intent_mapping: {"THREAT_IP_REPUTATION_GENERAL":{"endpoint":"/ip-reputation","input":{"ip":{"how":"IPv4 address or host name"}},"output":{"answer":{"path":"answer"},"ip":{"path":"ip"},"malicious":{"path":"malicious"},"risk_level":{"path":"risk_level"}}}}

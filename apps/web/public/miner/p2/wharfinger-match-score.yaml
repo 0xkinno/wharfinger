@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-match-score
+protocol: generic
+name: "Wharfinger Fixture Score"
+description: "Latest score of a fixture between two teams, with date and match status, from TheSportsDB. Source: thesportsdb.com."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /match-score
+    external_path: /api/m/match-score
+    method: GET
+    description: "Latest score of a fixture between two teams, with date and match status, from TheSportsDB. Source: thesportsdb.com."
+    intents: [SPORTS_SCORE_GENERAL]
+    params:
+      query:
+        required:
+          - name: game
+            type: string
+            intents: ["*"]
+            description: "The two teams, e.g. Arsenal vs Chelsea"
+semantics:
+  signal_mapping:
+    label_field: status
+  supported_intents:
+    - SPORTS_SCORE_GENERAL
+input_schema: {"type":"object","required":["game"],"properties":{"game":{"type":"string","description":"The two teams, e.g. Arsenal vs Chelsea"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"home_team":{"type":"string"},"away_team":{"type":"string"},"home_score":{"type":"number"},"away_score":{"type":"number"},"status":{"type":"string"},"date":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"SPORTS_SCORE_GENERAL":{"endpoint":"/match-score","input":{"game":{"from":"game","how":"The two teams, e.g. Arsenal vs Chelsea"}},"output":{"home_team":{"path":"home_team"},"away_team":{"path":"away_team"},"home_score":{"path":"home_score"},"away_score":{"path":"away_score"},"status":{"path":"status"},"date":{"path":"date"},"answer":{"path":"answer"}}}}

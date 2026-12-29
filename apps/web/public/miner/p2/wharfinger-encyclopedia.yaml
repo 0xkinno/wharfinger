@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+slug: wharfinger-encyclopedia
+protocol: generic
+name: "Wharfinger Encyclopedia Answer"
+description: "Answers a factual question with the opening of the most relevant English Wikipedia article (CC BY-SA 4.0), with its link. Source: en.wikipedia.org (CC BY-SA 4.0)."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /encyclopedia
+    external_path: /api/m/encyclopedia
+    method: GET
+    description: "Answers a factual question with the opening of the most relevant English Wikipedia article (CC BY-SA 4.0), with its link. Source: en.wikipedia.org (CC BY-SA 4.0)."
+    intents: [QUESTION_ANSWERING_GENERAL]
+    params:
+      query:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: "The question"
+semantics:
+  signal_mapping:
+    label_field: title
+  supported_intents:
+    - QUESTION_ANSWERING_GENERAL
+input_schema: {"type":"object","required":["question"],"properties":{"question":{"type":"string","description":"The question"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"},"sources":{"type":"array"},"source":{"type":"string"}}}
+intent_mapping: {"QUESTION_ANSWERING_GENERAL":{"endpoint":"/encyclopedia","input":{"question":{"how":"The question"}},"output":{"answer":{"path":"answer"},"title":{"path":"title"},"url":{"path":"url"},"sources":{"path":"sources"}}}}

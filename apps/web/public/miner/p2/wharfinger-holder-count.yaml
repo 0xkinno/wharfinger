@@ -1,0 +1,40 @@
+version: "1"
+kind: miner
+slug: wharfinger-holder-count
+protocol: generic
+name: "Wharfinger Token Holder Count"
+description: "Number of addresses holding an ERC-20 token on Ethereum, from Ethplorer. Source: api.ethplorer.io."
+base_url: https://wharfinger-kinnoskis-projects.vercel.app
+docs:
+  website: https://wharfinger-kinnoskis-projects.vercel.app
+  repository: https://github.com/0xkinno/wharfinger
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+  - path: /holder-count
+    external_path: /api/m/holder-count
+    method: GET
+    description: "Number of addresses holding an ERC-20 token on Ethereum, from Ethplorer. Source: api.ethplorer.io."
+    intents: [TOKEN_HOLDER_COUNT_GENERAL]
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token contract address or symbol"
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Only ethereum is covered"
+semantics:
+  signal_mapping:
+    label_field: holders_count
+  supported_intents:
+    - TOKEN_HOLDER_COUNT_GENERAL
+input_schema: {"type":"object","required":["token"],"properties":{"token":{"type":"string","description":"Token contract address or symbol"},"chain":{"type":"string","description":"Only ethereum is covered"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"token":{"type":"string"},"chain":{"type":"string"},"holders_count":{"type":"number"},"token_symbol":{"type":"string"},"source":{"type":"string"}}}
+intent_mapping: {"TOKEN_HOLDER_COUNT_GENERAL":{"endpoint":"/holder-count","input":{"token":{"from":"token","how":"Token contract address or symbol"},"chain":{"from":"chain","how":"Only ethereum is covered"}},"output":{"token":{"path":"token"},"chain":{"path":"chain"},"holders_count":{"path":"holders_count"},"token_symbol":{"path":"token_symbol"},"answer":{"path":"answer"}}}}
