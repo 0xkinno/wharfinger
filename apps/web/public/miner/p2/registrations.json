@@ -333,5 +333,166 @@
       "LIVE_PORT_CONGESTION_GENERAL"
     ],
     "at": "2026-12-29T01:35:03.315Z"
+  },
+  "wharfinger-match-score": {
+    "tx": "0x8a6b71403c1f73654bf1e8a53d467e2616c1be8ebbde80ba525d4958e3248a93",
+    "intents": [
+      "SPORTS_SCORE_GENERAL"
+    ],
+    "at": "2026-12-29T02:44:13.850Z"
+  },
+  "wharfinger-filing-monitor": {
+    "tx": "0x5d4d528a8871dd6a4b00ab8a33d2244125e227575c5918d6ce707f9029dc515f",
+    "intents": [
+      "REGULATORY_FILING_MONITOR_GENERAL"
+    ],
+    "at": "2026-12-29T02:44:27.987Z"
+  },
+  "wharfinger-power-price": {
+    "tx": "0xf85dee913bfcabb41afc2be22d8b36539d8b7f42d0a64b88a4eaece9913a5300",
+    "intents": [
+      "GRID_POWER_PRICE_GENERAL"
+    ],
+    "at": "2026-12-29T02:44:37.823Z"
+  },
+  "wharfinger-holder-count": {
+    "tx": "0x755c9b49772d865c25522d8e6775a0140486f8a09eec58cf647be1584e1677bb",
+    "intents": [
+      "TOKEN_HOLDER_COUNT_GENERAL"
+    ],
+    "at": "2026-12-29T02:44:52.833Z"
+  },
+  "wharfinger-tx-risk": {
+    "tx": "0x3f66683afb3077b347cd3e2d0a7ec647fcd5d1f64b31a8523f16e6715f3c78c8",
+    "intents": [
+      "TRANSACTION_RISK_GENERAL"
+    ],
+    "at": "2026-12-29T02:45:02.644Z"
+  },
+  "wharfinger-ip-reputation": {
+    "tx": "0xe01f2348ec6bf7e4e7092c05b60c77101f2d75e9d380d668b271409c1b0a05ce",
+    "intents": [
+      "THREAT_IP_REPUTATION_GENERAL"
+    ],
+    "at": "2026-12-29T02:45:21.841Z"
+  },
+  "wharfinger-file-hash": {
+    "tx": "0xfc9e1d6bed035517d02910ffd8fa9f2c10aeed83dde2d5eedcd834c8c099143a",
+    "intents": [
+      "MALWARE_DETECTION_HASH"
+    ],
+    "at": "2026-12-29T02:45:40.266Z"
+  },
+  "wharfinger-port-exposure": {
+    "tx": "0xf7420e4a9e2c8d334bd3e364a44e1c2f270aa5f78db597640cf685e9b25176f0",
+    "intents": [
+      "PORT_SCAN_AUDIT_GENERAL"
+    ],
+    "at": "2026-12-29T02:45:50.077Z"
+  },
+  "wharfinger-translate": {
+    "tx": "0xc646724a8b3fa2c696233ecd02728cb6e14c124af90b90d133731ec162721bf8",
+    "intents": [
+      "LANGUAGE_TRANSLATION_GENERAL"
+    ],
+    "at": "2026-12-29T02:46:04.166Z"
+  },
+  "wharfinger-grammar": {
+    "tx": "0xd50e2ffa756328eda291493d69ee687eeab15d3df902122c74d97b743e2cd9f2",
+    "intents": [
+      "GRAMMAR_SPELL_CHECK_GENERAL"
+    ],
+    "at": "2026-12-29T02:46:18.236Z"
+  },
+  "wharfinger-page-extract": {
+    "tx": "0x6745510d7febe7d23ebed249aae8f32fa4f663cc112f93d1ebf0d76963464515",
+    "intents": [
+      "CONTENT_EXTRACTION_GENERAL"
+    ],
+    "at": "2026-12-29T02:46:28.115Z"
+  },
+  "wharfinger-market-outcome": {
+    "tx": "0x950874ea743b97d5f0da4ae2cafac19e13bd72a75b70bfe0141da4c8137cd8f8",
+    "intents": [
+      "EVENT_OUTCOME_RESOLUTION_GENERAL"
+    ],
+    "at": "2026-12-29T02:46:37.939Z"
+  },
+  "wharfinger-delay-risk": {
+    "tx": "0x626eaedd4584a727c763362dfba02ac8d6915980dcedfaa66ca66acabff07f5e",
+    "intents": [
+      "SHIPMENT_DELAY_RISK_GENERAL"
+    ],
+    "at": "2026-12-29T02:46:52.061Z"
+  },
+  "wharfinger-travel-status": {
+    "tx": "0x0130e0b9e32830a1323efea3692489e2fd6da47a392819eef3c9ddb5810b6dc0",
+    "intents": [
+      "TRAVEL_DISRUPTION_GENERAL"
+    ],
+    "at": "2026-12-29T02:47:01.770Z"
+  },
+  "wharfinger-vessel-position": {
+    "tx": "0x783bdc3c240b7bf36ce8748663299b29ba813b00e7a108e5ab0c15691c694200",
+    "intents": [
+      "VESSEL_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-29T02:47:15.828Z"
+  },
+  "wharfinger-sensor-reading": {
+    "tx": "0x0aed506a90bc25601daade8c213019d4dc28e912b824629dabfeacf00c3c77db",
+    "intents": [
+      "SENSOR_TELEMETRY_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-29T02:47:25.606Z"
+  },
+  "wharfinger-transfer-proof": {
+    "tx": "0x854cc2ddc6dfc4a4ed961f85f7015a72320217a366532c55ec6886c3cc52479e",
+    "intents": [
+      "CRYPTO_TRANSFER_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-29T02:47:52.270Z"
+  },
+  "wharfinger-contract-check": {
+    "tx": "0x85a9a8b5f1fbbafc9bd93bc9c89d733f90c284607e22abab16bf33d70a2a1cc0",
+    "intents": [
+      "SMART_CONTRACT_AUDIT_GENERAL"
+    ],
+    "at": "2026-12-29T02:48:02.055Z"
+  },
+  "wharfinger-encyclopedia": {
+    "tx": "0x22972754bca7c81a8d0fb4f2b9e3593aa43987142b78ecb8331b5bec0881e07c",
+    "intents": [
+      "QUESTION_ANSWERING_GENERAL"
+    ],
+    "at": "2026-12-29T02:48:16.230Z"
+  },
+  "wharfinger-biomed-research": {
+    "tx": "0xa2033b36e52c8a2a71f5f26dba3f5fb0212ce816c94e4124ab63fa7e79144032",
+    "intents": [
+      "RESEARCH_QUERY_GENERAL"
+    ],
+    "at": "2026-12-29T02:48:25.980Z"
+  },
+  "wharfinger-company-profile": {
+    "tx": "0xdf4ad13d38a7e30998490982055f637d328e2b629e26af44760ce3b84cccde0b",
+    "intents": [
+      "B2B_IDENTITY_ENRICHMENT_GENERAL"
+    ],
+    "at": "2026-12-29T02:48:40.072Z"
+  },
+  "wharfinger-chain-presence": {
+    "tx": "0x8d9c939470cd90f142bc4ded22a7587b11dda6e3d577f856466b46cef0d2eb77",
+    "intents": [
+      "CROSS_CHAIN_STATE_VERIFY_GENERAL"
+    ],
+    "at": "2026-12-29T02:48:54.113Z"
+  },
+  "wharfinger-domain-age": {
+    "tx": "0x1f97f7f8d0c9c2da61846f255e1a9db9ecdfaf33593a30b1731c0edf55f9b1c9",
+    "intents": [
+      "FRAUD_RISK_GENERAL"
+    ],
+    "at": "2026-12-29T02:49:03.892Z"
   }
 }
