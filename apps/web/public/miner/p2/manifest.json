@@ -290,5 +290,13 @@
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-sdn-screen.yaml",
     "yaml_hash": "0x76be8aca33d6e96bf413dece73be21e0306a6becc77a62bc746152c1a9824b5c"
+  },
+  {
+    "slug": "wharfinger-port-congestion",
+    "intents": [
+      "LIVE_PORT_CONGESTION_GENERAL"
+    ],
+    "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-port-congestion.yaml",
+    "yaml_hash": "0x3dddb2c655fc76a16b1a7fe5c516d9ca4859afeee521dc15ff9b585a83cd7b55"
   }
 ]

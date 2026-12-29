@@ -28,6 +28,10 @@ Web probes go only to public addresses.
 | Registered descriptor | `/miner/wharfinger-port-queue.yaml`, hash `0xbf5aeddae01947595317c797ba5b56e0d44e1325ad45a7d36b1b8fafecf382c3` (never edited) |
 | Updated descriptor | `/miner/wharfinger-port-queue-v2.yaml`, used by `updateMiner` |
 
+The same port service is also registered as `wharfinger-port-congestion` (`/miner/p2/wharfinger-port-congestion.yaml`) from the suite's
+testnet wallet, `0x6DE4322955939538a65C0d8bDfAE8f9be465eb56`. Registration 6202 belongs to a wallet created by an Anjoman email sign-up,
+whose key its owner does not hold, so it cannot be updated or requalified and stays disqualified. Count the two as one service.
+
 Finnish ports get a real anchorage queue from Fintraffic Digitraffic AIS and port calls (CC BY 4.0). Every other port gets its last week of
 port calls against its own 90 day norm from IMF PortWatch. PortWatch does not count ships at anchor, so `vessels_waiting` and
 `wait_hours` are empty there. The reading comes from a snapshot built by `scripts/portwatch-snapshot.py` (2,071 ports, read from the PortWatch files on the Humanitarian Data Exchange), and `as_of` states how old it is.
