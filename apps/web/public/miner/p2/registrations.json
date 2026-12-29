@@ -339,14 +339,18 @@
     "intents": [
       "SPORTS_SCORE_GENERAL"
     ],
-    "at": "2026-12-29T02:44:13.850Z"
+    "at": "2026-12-29T03:20:29.162Z",
+    "registrationId": 7610,
+    "updateTx": "0x40d24a80d0e4992079c5c4a716b254f0ca736e871816e9d32d2dc475c8ae307b"
   },
   "wharfinger-filing-monitor": {
     "tx": "0x5d4d528a8871dd6a4b00ab8a33d2244125e227575c5918d6ce707f9029dc515f",
     "intents": [
       "REGULATORY_FILING_MONITOR_GENERAL"
     ],
-    "at": "2026-12-29T02:44:27.987Z"
+    "at": "2026-12-29T03:20:39.243Z",
+    "registrationId": 7611,
+    "updateTx": "0x683e914af694303cd3f50d38d5f9ff4848216e25894d2686c92dd1eb3333a04d"
   },
   "wharfinger-power-price": {
     "tx": "0xf85dee913bfcabb41afc2be22d8b36539d8b7f42d0a64b88a4eaece9913a5300",
@@ -374,7 +378,9 @@
     "intents": [
       "THREAT_IP_REPUTATION_GENERAL"
     ],
-    "at": "2026-12-29T02:45:21.841Z"
+    "at": "2026-12-29T03:20:53.616Z",
+    "registrationId": 7615,
+    "updateTx": "0x7325392c05ba399138a33db28a976375e3a38cb1d4c6d4bc2dbfcfec5b3bd646"
   },
   "wharfinger-file-hash": {
     "tx": "0xfc9e1d6bed035517d02910ffd8fa9f2c10aeed83dde2d5eedcd834c8c099143a",
@@ -388,7 +394,9 @@
     "intents": [
       "PORT_SCAN_AUDIT_GENERAL"
     ],
-    "at": "2026-12-29T02:45:50.077Z"
+    "at": "2026-12-29T03:21:03.697Z",
+    "registrationId": 7617,
+    "updateTx": "0x12b2162bd72a7f7e6ff1467708acf94c0b6445766b8bd4192a4eda0859513a3c"
   },
   "wharfinger-translate": {
     "tx": "0xc646724a8b3fa2c696233ecd02728cb6e14c124af90b90d133731ec162721bf8",
@@ -416,14 +424,18 @@
     "intents": [
       "EVENT_OUTCOME_RESOLUTION_GENERAL"
     ],
-    "at": "2026-12-29T02:46:37.939Z"
+    "at": "2026-12-29T03:21:18.132Z",
+    "registrationId": 7621,
+    "updateTx": "0x0c1e72e1ac279bd2e07399a86d9f691a4d8cc6eb40f48422e143bc705aabdc01"
   },
   "wharfinger-delay-risk": {
     "tx": "0x626eaedd4584a727c763362dfba02ac8d6915980dcedfaa66ca66acabff07f5e",
     "intents": [
       "SHIPMENT_DELAY_RISK_GENERAL"
     ],
-    "at": "2026-12-29T02:46:52.061Z"
+    "at": "2026-12-29T03:21:28.146Z",
+    "registrationId": 7622,
+    "updateTx": "0x2f24c4db0da3f3828b981a6286b1ffd0f9aab4af20bb466dfd0ad18a3bb942a5"
   },
   "wharfinger-travel-status": {
     "tx": "0x0130e0b9e32830a1323efea3692489e2fd6da47a392819eef3c9ddb5810b6dc0",
@@ -451,7 +463,9 @@
     "intents": [
       "CRYPTO_TRANSFER_VERIFY_GENERAL"
     ],
-    "at": "2026-12-29T02:47:52.270Z"
+    "at": "2026-12-29T03:21:38.340Z",
+    "registrationId": 7626,
+    "updateTx": "0x6f5169f49954257dc886f44ed47c3786b9ba4c44540ce20b7ef4e84a44e1de9f"
   },
   "wharfinger-contract-check": {
     "tx": "0x85a9a8b5f1fbbafc9bd93bc9c89d733f90c284607e22abab16bf33d70a2a1cc0",
@@ -472,7 +486,9 @@
     "intents": [
       "RESEARCH_QUERY_GENERAL"
     ],
-    "at": "2026-12-29T02:48:25.980Z"
+    "at": "2026-12-29T03:21:52.699Z",
+    "registrationId": 7629,
+    "updateTx": "0xff223680ba15212ad2531b501bfd4a488ffb95842b9adf4019e908a824dcbc8b"
   },
   "wharfinger-company-profile": {
     "tx": "0xdf4ad13d38a7e30998490982055f637d328e2b629e26af44760ce3b84cccde0b",
