@@ -3,11 +3,12 @@ import { MARKETS } from "./markets.ts";
 import { CHAIN } from "./chain.ts";
 import { SECURITY } from "./security.ts";
 import { WORLD } from "./world.ts";
+import { MORE } from "./more.ts";
 import { SAY } from "./say.ts";
 
 export * from "./kit.ts";
 export { nameScore } from "./world.ts";
-export const CAPS: Cap[] = [...MARKETS, ...CHAIN, ...SECURITY, ...WORLD];
+export const CAPS: Cap[] = [...MARKETS, ...CHAIN, ...SECURITY, ...WORLD, ...MORE];
 export const capBySlug = (slug: string) => CAPS.find((c) => c.slug === slug);
 
 /** Runs a capability and always returns a readable body. A source failure is a 502; a request with nothing to report is a 200 that says so. */

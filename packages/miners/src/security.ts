@@ -6,13 +6,13 @@ import { http, need, now, domainOf, round, NoData, type Cap } from "./kit.ts";
 
 export const isPublicIp = (ip: string) => !(/^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|2(2[4-9]|[345]\d)\.)/.test(ip) || /^(::1?$|::ffff:|fc|fd|fe80)/i.test(ip));
 /** Probes are only made to public addresses, so a caller cannot point the provider at private networks. */
-async function publicHost(host: string) {
+export async function publicHost(host: string) {
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$|^\d+\.\d+\.\d+\.\d+$/.test(host)) throw new NoData(`not a public host name: ${host}`);
   const all = net.isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => { throw new NoData(`${host} does not resolve`); });
   if (!all.every((a) => isPublicIp(a.address))) throw new NoData("private and reserved addresses are not probed");
   return host;
 }
-async function probe(url: string) {
+export async function probe(url: string) {
   let u = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`); const hops: string[] = []; const t0 = Date.now();
   for (let i = 0; i < 5; i++) {
     await publicHost(u.hostname);
