@@ -60,7 +60,7 @@ export const MARKETS: Cap[] = [
       const t = (list as any[]).filter((x) => x.symbol.toLowerCase() === q || x.name.toLowerCase() === q || q.split(/\W+/).includes(x.symbol.toLowerCase())).sort((x, y) => x.rank - y.rank)[0];
       if (!t) throw new NoData(`no market data for ${a.asset}; this provider covers crypto assets`);
       const u = t.quotes.USD; return { asset: t.symbol, market_cap_usd: u.market_cap, volume_24h_usd: u.volume_24h, metrics: `${t.name}, market rank ${t.rank}, price ${u.price} USD, 24h change ${u.percent_change_24h}%, total supply ${t.total_supply}, max supply ${t.max_supply}`, as_of: t.last_updated }; } },
-  { slug: "defi-tvl", intents: ["TVL_LOOKUP_GENERAL"], title: "DeFi TVL", about: "Total value locked for a DeFi protocol or a chain, from DefiLlama.",
+  { slug: "defi-tvl", intents: ["TVL_LOOKUP_GENERAL"], title: "DeFi TVL", about: "Total value locked in US dollars for a DeFi protocol or a whole chain, now or on a past day, with the share on a named chain, from DefiLlama. Chain nicknames and renamed protocols such as MakerDAO are understood.",
     params: [{ name: "protocol", desc: "Protocol or chain name, e.g. aave or ethereum", required: true }, { name: "chain", desc: "Only this chain's share, e.g. Ethereum" }, { name: "date", desc: "Past day, YYYY-MM-DD; default now" }], label: "tvl_usd", sample: { protocol: "aave" }, source: "api.llama.fi",
     async run(a) { let q = need(a, "protocol").toLowerCase().replace(/\s+(protocol|chain|tvl)$/g, "").trim();
       const on = q.match(/^(.+?)\s+on\s+(.+)$/); if (on) q = on[1];

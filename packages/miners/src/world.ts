@@ -108,7 +108,7 @@ export const WORLD: Cap[] = [
         const c = (await http(`https://api.crossref.org/works?rows=6&select=title,DOI,issued,container-title&query.bibliographic=${q}`, { ttl: 3_600_000 })).message;
         return { meta: { count: c["total-results"] }, results: c.items.map((x: any) => ({ title: x.title?.[0], publication_year: x.issued?.["date-parts"]?.[0]?.[0], doi: `https://doi.org/${x.DOI}`, primary_location: { source: { display_name: x["container-title"]?.[0] } } })) };
       }); const w: any[] = j.results ?? [];
-      const list = w.map((x) => `${x.title} (${x.publication_year}${x.primary_location?.source?.display_name ? `, ${x.primary_location.source.display_name}` : ""})`);
+      const list = w.map((x) => [x.title, [x.publication_year, x.primary_location?.source?.display_name].filter(Boolean).join(", ")].filter(Boolean).join(" (") + (x.publication_year || x.primary_location?.source?.display_name ? ")" : ""));
       return { answer: w.length ? `${j.meta.count} works match. Leading results: ${list.slice(0, 3).join("; ")}.` : "no matching works", paper_titles: w.map((x) => x.title), dois: w.map((x) => x.doi).filter(Boolean), total_matches: j.meta.count, brief: list.join(" | ") }; } },
   { slug: "lei-registry", intents: ["CORPORATE_REGISTRY_LOOKUP_GENERAL"], title: "Company Registry by LEI", about: "Legal name, registration number, status and address of a company from the global LEI register, with the French national register for French companies it lacks. Accented names match their plain spelling.",
     params: [{ name: "company", desc: "Company legal name or LEI", required: true }, { name: "jurisdiction", desc: "Two letter country code" }], label: "active", sample: { company: "Apple Inc.", jurisdiction: "US" }, source: "api.gleif.org",
