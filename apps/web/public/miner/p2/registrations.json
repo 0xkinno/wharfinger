@@ -87,9 +87,9 @@
     "intents": [
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
-    "at": "2026-12-29T03:05:38.329Z",
+    "at": "2026-12-29T05:15:39.414Z",
     "registrationId": 7455,
-    "updateTx": "0x81c207b04dcb0c8992279f5ca4ba101482581e6acfb1a4a23acf9fa7d3d986ea"
+    "updateTx": "0xb84945579e26df54cc5f96003ac8b588efe398ab6d16124d11deddb1042cc482"
   },
   "wharfinger-btc-hashprice": {
     "tx": "0x043c510d0b963622d7eb11dfe4fabf0f5cae660b06711fdf53b222e43687e2f7",
@@ -357,7 +357,9 @@
     "intents": [
       "GRID_POWER_PRICE_GENERAL"
     ],
-    "at": "2026-12-29T02:44:37.823Z"
+    "at": "2026-12-29T05:15:53.873Z",
+    "registrationId": 7612,
+    "updateTx": "0x6fe9f8d911754f248c2dd4ec6add913dee919e9885b0b11696f94981f224b9c0"
   },
   "wharfinger-holder-count": {
     "tx": "0x755c9b49772d865c25522d8e6775a0140486f8a09eec58cf647be1584e1677bb",
