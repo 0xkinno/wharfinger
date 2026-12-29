@@ -55,7 +55,7 @@
       "TVL_LOOKUP_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-defi-tvl.yaml",
-    "yaml_hash": "0x38f001e990e06747254a884645c734391068fbf032f8c43cc3747a218a4c199f"
+    "yaml_hash": "0xc524e15c03f43585fd775de20615103d76482932c40de1cec8ab3d08d31dd76b"
   },
   {
     "slug": "wharfinger-defi-yields",
@@ -249,7 +249,7 @@
       "AIR_QUALITY_INDEX_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-air-watch.yaml",
-    "yaml_hash": "0xe0a0a0e7a6471be0dbb8b42860cfa40cca9acd441a238037dd49bbe3e05c80e2"
+    "yaml_hash": "0x8da17b0fd6751363e16b5b441ab7323a0652e6608f29e6d6018b5f8bd7fa20bf"
   },
   {
     "slug": "wharfinger-road-eta",

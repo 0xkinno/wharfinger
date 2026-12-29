@@ -3,7 +3,7 @@ kind: miner
 slug: wharfinger-defi-tvl
 protocol: generic
 name: "Wharfinger DeFi TVL"
-description: "Total value locked in US dollars for a DeFi protocol or a whole chain, now or on a past day, with the share on a named chain, from DefiLlama. Chain nicknames and renamed protocols such as MakerDAO are understood. Source: api.llama.fi."
+description: "The total value locked in US dollars for a DeFi protocol or a whole chain, in one sentence, now or on a past day, with the share on a named chain, from DefiLlama. Chain nicknames and renamed protocols such as MakerDAO are understood. Source: api.llama.fi."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /defi-tvl
     external_path: /api/m/defi-tvl
     method: GET
-    description: "Total value locked in US dollars for a DeFi protocol or a whole chain, now or on a past day, with the share on a named chain, from DefiLlama. Chain nicknames and renamed protocols such as MakerDAO are understood. Source: api.llama.fi."
+    description: "The total value locked in US dollars for a DeFi protocol or a whole chain, in one sentence, now or on a past day, with the share on a named chain, from DefiLlama. Chain nicknames and renamed protocols such as MakerDAO are understood. Source: api.llama.fi."
     intents: [TVL_LOOKUP_GENERAL]
     params:
       query:
