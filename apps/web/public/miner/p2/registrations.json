@@ -60,9 +60,9 @@
     "intents": [
       "TVL_LOOKUP_GENERAL"
     ],
-    "at": "2026-12-29T03:05:28.217Z",
+    "at": "2026-12-29T03:38:39.013Z",
     "registrationId": 7452,
-    "updateTx": "0x2766f5bcd907248c698fb93402377ffa269ec1a0c9b932f9896c89e5fb08fb6f"
+    "updateTx": "0xc9d68e2fb98c3597124044c17e607194f5b29da316038104c6512616d92cf1e5"
   },
   "wharfinger-defi-yields": {
     "tx": "0x3cda9044d2fc00ed72632a36b2aa04aa6a0965594dec62214156392acc5dc0bc",
@@ -278,9 +278,9 @@
     "intents": [
       "AIR_QUALITY_INDEX_GENERAL"
     ],
-    "at": "2026-12-29T03:05:52.815Z",
+    "at": "2026-12-29T03:38:49.224Z",
     "registrationId": 7476,
-    "updateTx": "0xf216d5a269d45e015ef9b6d1a8c51d6f0f7e1b1570895e2a1df1060ac9789162"
+    "updateTx": "0x54da3a98e124a64c8ae4f65c3b20a2af4ae70b21e44fbd05d444db59d28d3d0b"
   },
   "wharfinger-road-eta": {
     "tx": "0x007c7c1e752359db588cd9583da481515af4a78b74f2f51cc1fef8d64895a88e",
