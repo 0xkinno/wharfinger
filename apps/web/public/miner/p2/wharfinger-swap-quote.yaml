@@ -2,8 +2,8 @@ version: "1"
 kind: miner
 slug: wharfinger-swap-quote
 protocol: generic
-name: "Wharfinger Uniswap Best Route"
-description: "Best quote for selling an amount of one token for another: Uniswap v3 on Ethereum, direct or through WETH, quoted on chain across every fee tier, and Jupiter for Solana pairs. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
+name: "Wharfinger Best Swap Route"
+description: "Best quote for selling an amount of one token for another: the best of the KyberSwap aggregator, the ParaSwap aggregator and Uniswap v3 quoted on chain on Ethereum, and Jupiter for Solana pairs. ETH to USDC is the default. Source: aggregator-api.kyberswap.com, apiv5.paraswap.io, Uniswap v3 QuoterV2 via public RPC, lite-api.jup.ag."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /swap-quote
     external_path: /api/m/swap-quote
     method: GET
-    description: "Best quote for selling an amount of one token for another: Uniswap v3 on Ethereum, direct or through WETH, quoted on chain across every fee tier, and Jupiter for Solana pairs. ETH to USDC is the default. Source: Uniswap v3 QuoterV2 via public RPC."
+    description: "Best quote for selling an amount of one token for another: the best of the KyberSwap aggregator, the ParaSwap aggregator and Uniswap v3 quoted on chain on Ethereum, and Jupiter for Solana pairs. ETH to USDC is the default. Source: aggregator-api.kyberswap.com, apiv5.paraswap.io, Uniswap v3 QuoterV2 via public RPC, lite-api.jup.ag."
     intents: [OPTIMAL_EXECUTION_ROUTE_GENERAL]
     params:
       query:
@@ -40,5 +40,5 @@ semantics:
   supported_intents:
     - OPTIMAL_EXECUTION_ROUTE_GENERAL
 input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"Sell/buy pair, e.g. ETH/USDC"},"amount":{"type":"string","description":"How much of the first token to sell, default 1"},"chain":{"type":"string","description":"ethereum (default) or solana"}}}
-output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_in":{"type":"number"},"amount_out":{"type":"number"},"amount_out_whole":{"type":"number"},"price":{"type":"number"},"route":{"type":"string"},"chain":{"type":"string"},"as_of":{"type":"string"},"source":{"type":"string"}}}
+output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_in":{"type":"number"},"amount_out":{"type":"number"},"amount_out_whole":{"type":"number"},"price":{"type":"number"},"route":{"type":"string"},"chain":{"type":"string"},"as_of":{"type":"string"},"venues_compared":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"OPTIMAL_EXECUTION_ROUTE_GENERAL":{"endpoint":"/swap-quote","input":{"pair":{"from":"pair","how":"Sell/buy pair, e.g. ETH/USDC"}},"output":{"amount_out":{"path":"amount_out"},"answer":{"path":"answer"}}}}
