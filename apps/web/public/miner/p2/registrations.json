@@ -326,5 +326,12 @@
     "at": "2026-12-28T16:33:00.997Z",
     "registrationId": 7481,
     "updateTx": "0xa14c30210b051e4a787ec81cff1502f83469b80b400b2b656ff81c0e2d9b33f5"
+  },
+  "wharfinger-port-congestion": {
+    "tx": "0x0e2580ae3b35405cd67cfda02be510e5b9f22e0160c0ca2228ecf6608923e98d",
+    "intents": [
+      "LIVE_PORT_CONGESTION_GENERAL"
+    ],
+    "at": "2026-12-29T01:35:03.315Z"
   }
 }
