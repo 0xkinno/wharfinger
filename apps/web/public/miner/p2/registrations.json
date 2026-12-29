@@ -60,9 +60,9 @@
     "intents": [
       "TVL_LOOKUP_GENERAL"
     ],
-    "at": "2026-12-28T16:22:53.322Z",
+    "at": "2026-12-29T03:05:28.217Z",
     "registrationId": 7452,
-    "updateTx": "0xde52282b00d246dca4d7d4b91bd4ac46181bcfd57639044dd8537cf4ad85c104"
+    "updateTx": "0x2766f5bcd907248c698fb93402377ffa269ec1a0c9b932f9896c89e5fb08fb6f"
   },
   "wharfinger-defi-yields": {
     "tx": "0x3cda9044d2fc00ed72632a36b2aa04aa6a0965594dec62214156392acc5dc0bc",
@@ -87,9 +87,9 @@
     "intents": [
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
-    "at": "2026-12-28T16:23:04.010Z",
+    "at": "2026-12-29T03:05:38.329Z",
     "registrationId": 7455,
-    "updateTx": "0x573d97e2581bd9595c795034d5305fb15dacd3b1882a77aad5415f2b95ccb9fb"
+    "updateTx": "0x81c207b04dcb0c8992279f5ca4ba101482581e6acfb1a4a23acf9fa7d3d986ea"
   },
   "wharfinger-btc-hashprice": {
     "tx": "0x043c510d0b963622d7eb11dfe4fabf0f5cae660b06711fdf53b222e43687e2f7",
@@ -278,9 +278,9 @@
     "intents": [
       "AIR_QUALITY_INDEX_GENERAL"
     ],
-    "at": "2026-12-28T17:42:15.168Z",
+    "at": "2026-12-29T03:05:52.815Z",
     "registrationId": 7476,
-    "updateTx": "0x8f1a603abe27744417ff2698c7d4bf6118f7b275f50b1e903ffb9534bdb34064"
+    "updateTx": "0xf216d5a269d45e015ef9b6d1a8c51d6f0f7e1b1570895e2a1df1060ac9789162"
   },
   "wharfinger-road-eta": {
     "tx": "0x007c7c1e752359db588cd9583da481515af4a78b74f2f51cc1fef8d64895a88e",
