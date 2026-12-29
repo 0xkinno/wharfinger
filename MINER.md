@@ -1,6 +1,6 @@
 # Wharfinger miners (Telegraph providers)
 
-Wharfinger runs two kinds of Telegraph provider from the same deployment as the app: the port miner it started with, and a suite of 36
+Wharfinger runs two kinds of Telegraph provider from the same deployment as the app: the port miner it started with, and a suite of 59
 single-capability services added in Season II Part 2. All are keyless and read a public source at the moment they are asked.
 
 ## The suite

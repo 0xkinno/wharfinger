@@ -22,6 +22,11 @@ const MISSION: Record<string, string> = {
   "ip-locator": "autonomous-systems", "temperature-now": "personal-agent", "forecast-window": "resources-and-agriculture", "weather-record": "resources-and-agriculture",
   "storm-watch": "commodities", "air-watch": "healthcare-life-sciences", "road-eta": "consumer-automation", "paper-search": "science-engineering",
   "lei-registry": "business-commerce", "vat-check": "business-commerce", "sdn-screen": "legal", "port-congestion": "commodities",
+  "match-score": "consumer-platform", "filing-monitor": "legal", "power-price": "mining-and-power", "holder-count": "web3-defi", "tx-risk": "web3-defi",
+  "ip-reputation": "autonomous-systems", "file-hash": "autonomous-systems", "port-exposure": "autonomous-systems", translate: "personal-agent", grammar: "personal-agent",
+  "page-extract": "autonomous-systems", "market-outcome": "conflict-intelligence", "delay-risk": "commodities", "travel-status": "consumer-automation",
+  "vessel-position": "commodities", "sensor-reading": "resources-and-agriculture", "transfer-proof": "web3-defi", "contract-check": "web3-defi",
+  encyclopedia: "personal-agent", "biomed-research": "healthcare-life-sciences", "company-profile": "business-commerce", "chain-presence": "web3-defi", "domain-age": "consumer-platform",
 };
 
 type Service = { name: string; about: string; source: string; path: string; sample: Record<string, string> };
@@ -32,6 +37,18 @@ const service = (short: string): Service => {
   return { name: `Wharfinger ${c.title}`, path: `/api/m/${c.slug}`, sample: c.sample as Record<string, string>, source: c.source, about: c.about };
 };
 const LIMIT: Record<string, string> = {
+  "match-score": "Covers fixtures recorded by TheSportsDB; uses its public test key.", "filing-monitor": "US Federal Register only, not company filings with the SEC.",
+  "power-price": "Finland, Estonia, Latvia, Lithuania and Great Britain only. European prices are day-ahead, not real time nodal prices.", "holder-count": "Ethereum only, through Ethplorer's free public key.",
+  "tx-risk": "Simple on chain signals plus the OFAC list; not a fraud verdict.", "ip-reputation": "IPv4 only; two public lists and a passive exposure record.",
+  "file-hash": "A hash unknown to both registries is not proof of a safe file.", "port-exposure": "A passive record from Shodan InternetDB (free for non-commercial use), not a fresh scan.",
+  translate: "Short texts only, within the source's free daily quota.", grammar: "Up to 1500 characters, within the source's free limits.",
+  "page-extract": "Public text pages only; no scripts are executed.", "market-outcome": "Only events that have a matching Polymarket market.",
+  "delay-risk": "A heuristic from weather and port traffic, not a carrier tracking record.", "travel-status": "US airports (FAA) and Finnish trains only; no single flight tracking.",
+  "vessel-position": "Baltic waters around Finland only.", "sensor-reading": "USGS river gauges and Finnish road weather stations only.",
+  "transfer-proof": "Seven EVM chains, public RPC endpoints.", "contract-check": "An automated surface check, not a security audit.",
+  encyclopedia: "Returns the most relevant Wikipedia summary; it does not reason beyond it.", "biomed-research": "Life science literature only.",
+  "company-profile": "Only as complete as Wikidata; employee counts may be dated.", "chain-presence": "Reads current state on each chain; it does not prove bridge messages.",
+  "domain-age": "Domain signals only, not proof of fraud.",
   "port-congestion": "Outside Finland the reading is traffic pressure from a dated snapshot (see as_of), not an anchorage count, so vessels_waiting and wait_hours are empty.",
   "road-eta": "Free flow driving time, without live traffic.", "sdn-screen": "Covers the US OFAC SDN list only.",
   "swap-quote": "Uniswap v3 on Ethereum and Jupiter on Solana only.", "url-guard": "One phishing feed, a live request and naming heuristics; a clean result is not a guarantee.",
