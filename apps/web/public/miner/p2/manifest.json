@@ -79,7 +79,7 @@
       "OPTIMAL_EXECUTION_ROUTE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-swap-quote.yaml",
-    "yaml_hash": "0x4ddbed82c9f494c07bbc40527b962b26dafbbaeb0efc763374159e5e75268be0"
+    "yaml_hash": "0x20b50d39fb0cef207c84c0622fa138cb459455f3625810f7f8f67ec08fd52cf4"
   },
   {
     "slug": "wharfinger-btc-hashprice",
@@ -321,7 +321,7 @@
       "GRID_POWER_PRICE_GENERAL"
     ],
     "yaml_url": "https://wharfinger-kinnoskis-projects.vercel.app/miner/p2/wharfinger-power-price.yaml",
-    "yaml_hash": "0x02a3fd490d25f9d4041c78cafdc91def7e41001dcb7d384b7c71eb03bbec434e"
+    "yaml_hash": "0xef60bada09fc28a6390abe02ba1fa0bfe9652dbf2784347c25d811c3eb2786ba"
   },
   {
     "slug": "wharfinger-holder-count",

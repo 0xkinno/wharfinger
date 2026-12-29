@@ -2,8 +2,8 @@ version: "1"
 kind: miner
 slug: wharfinger-power-price
 protocol: generic
-name: "Wharfinger Day-Ahead Power Price (Europe)"
-description: "Wholesale electricity price for Finland, Estonia, Latvia, Lithuania (day-ahead, Elering) and Great Britain (market index, Elexon), in US dollars per MWh. Source: dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app."
+name: "Wharfinger Wholesale Power Price"
+description: "Wholesale electricity price in US dollars per MWh for California (CAISO day-ahead LMP at NP15, SP15, ZP26 and DLAP nodes), Finland, Estonia, Latvia, Lithuania (day-ahead) and Great Britain (market index), at a stated hour or now. Source: oasis.caiso.com, dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app."
 base_url: https://wharfinger-kinnoskis-projects.vercel.app
 docs:
   website: https://wharfinger-kinnoskis-projects.vercel.app
@@ -16,7 +16,7 @@ endpoints:
   - path: /power-price
     external_path: /api/m/power-price
     method: GET
-    description: "Wholesale electricity price for Finland, Estonia, Latvia, Lithuania (day-ahead, Elering) and Great Britain (market index, Elexon), in US dollars per MWh. Source: dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app."
+    description: "Wholesale electricity price in US dollars per MWh for California (CAISO day-ahead LMP at NP15, SP15, ZP26 and DLAP nodes), Finland, Estonia, Latvia, Lithuania (day-ahead) and Great Britain (market index), at a stated hour or now. Source: oasis.caiso.com, dashboard.elering.ee, data.elexon.co.uk, api.frankfurter.app."
     intents: [GRID_POWER_PRICE_GENERAL]
     params:
       query:
@@ -24,7 +24,7 @@ endpoints:
           - name: node_or_zone
             type: string
             intents: ["*"]
-            description: "Bidding zone: FI, EE, LV, LT or GB"
+            description: "CAISO hub or node such as NP15 or DLAP_PGAE-APND, or FI, EE, LV, LT, GB"
         optional:
           - name: interval_start
             type: string
@@ -35,6 +35,6 @@ semantics:
     label_field: lmp_usd_per_mwh
   supported_intents:
     - GRID_POWER_PRICE_GENERAL
-input_schema: {"type":"object","required":["node_or_zone"],"properties":{"node_or_zone":{"type":"string","description":"Bidding zone: FI, EE, LV, LT or GB"},"interval_start":{"type":"string","description":"Start of the interval, ISO 8601; default now"}}}
+input_schema: {"type":"object","required":["node_or_zone"],"properties":{"node_or_zone":{"type":"string","description":"CAISO hub or node such as NP15 or DLAP_PGAE-APND, or FI, EE, LV, LT, GB"},"interval_start":{"type":"string","description":"Start of the interval, ISO 8601; default now"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"lmp_usd_per_mwh":{"type":"number"},"node_or_zone":{"type":"string"},"market":{"type":"string"},"interval_start":{"type":"string"},"currency":{"type":"string"},"local_price":{"type":"number"},"local_currency":{"type":"string"},"source":{"type":"string"}}}
-intent_mapping: {"GRID_POWER_PRICE_GENERAL":{"endpoint":"/power-price","input":{"node_or_zone":{"from":"node_or_zone","how":"Bidding zone: FI, EE, LV, LT or GB"},"interval_start":{"from":"interval_start","how":"Start of the interval, ISO 8601; default now"}},"output":{"lmp_usd_per_mwh":{"path":"lmp_usd_per_mwh"},"node_or_zone":{"path":"node_or_zone"},"market":{"path":"market"},"interval_start":{"path":"interval_start"},"currency":{"path":"currency"},"answer":{"path":"answer"}}}}
+intent_mapping: {"GRID_POWER_PRICE_GENERAL":{"endpoint":"/power-price","input":{"node_or_zone":{"from":"node_or_zone","how":"CAISO hub or node such as NP15 or DLAP_PGAE-APND, or FI, EE, LV, LT, GB"},"interval_start":{"from":"interval_start","how":"Start of the interval, ISO 8601; default now"}},"output":{"lmp_usd_per_mwh":{"path":"lmp_usd_per_mwh"},"node_or_zone":{"path":"node_or_zone"},"market":{"path":"market"},"interval_start":{"path":"interval_start"},"currency":{"path":"currency"},"answer":{"path":"answer"}}}}
