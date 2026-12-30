@@ -30,16 +30,17 @@ const day = new Date().toISOString().slice(0, 10); let ok = 0, bad = 0;
 for (const [slug, list] of Object.entries(questions)) {
   if (only && !only.includes(slug)) continue;
   const miner = `wharfinger-${slug}`; const marks = [];
-  for (const question of list) {
+  for (const item of list) {
+    const { question, intent, params } = typeof item === "string" ? { question: item } : item;
     let text = "", isError = true;
     for (let i = 0; i < 3 && isError; i++) { // the node answers 503 and charges nothing when it cannot route; wait and ask again
       if (i) await new Promise((r) => setTimeout(r, 20_000));
-      try { const r = await request("tools/call", { name: "telegraph_ask_miner", arguments: { miner, question } }); text = (r.content ?? []).map((c) => c.text ?? "").join("\n"); isError = Boolean(r.isError); }
+      try { const r = await request("tools/call", { name: "telegraph_ask_miner", arguments: { miner, question, intent, params } }); text = (r.content ?? []).map((c) => c.text ?? "").join("\n"); isError = Boolean(r.isError); }
       catch (e) { text = String(e.message); }
       if (!/"status": 503/.test(text)) break;
     }
     let reply; try { reply = JSON.parse(text); } catch { reply = text; }
-    appendFileSync(`evidence/mcp/self-calls-${day}.jsonl`, JSON.stringify({ at: new Date().toISOString(), server: PACKAGE, wallet, label: "self call: our own miner", miner, question, isError, reply }) + "\n");
+    appendFileSync(`evidence/mcp/self-calls-${day}.jsonl`, JSON.stringify({ at: new Date().toISOString(), server: PACKAGE, wallet, label: "self call: our own miner", miner, question, intent, params, isError, reply }) + "\n");
     isError ? bad++ : ok++; marks.push(isError ? `error ${text.replace(/\s+/g, " ").slice(0, 140)}` : "ok");
   }
   console.log(slug, marks.join(" | "));

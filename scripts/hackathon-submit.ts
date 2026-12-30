@@ -82,7 +82,7 @@ async function entry(short: string, slug: string) {
     details: {
       pairs: `Miner ${slug}, registration ${reg.RegistrationID}, wallet ${reg.MinerAddress}. ${grades}. Price 0.01 test USDC per call. Serving conditions: keyless, read only, public source, rate limit 2 requests per second, 60 second cache, hosted on Vercel.`,
       mcp: `Claude Code 2.1.358 with @telegraphprotocol/telegraph-protocol-mcp 2.4.4 on Ethereum Sepolia, escrow. Mission request: is the port of Kotka congested, for a demurrage claim. Answered as LIVE_PORT_CONGESTION_GENERAL for 0.03 test USDC, main receipt 0x2f079d37f71cde059d0a0f54b7624b5d8b702125b3559f8f0e5cf10e2ea6c23a. Full record: ${REPO}/blob/main/evidence/mcp/claude-code-kotka.md`,
-      consumption: `Own team use only, disclosed: paid Telegraph MCP requests with receipts in ${REPO}/tree/main/evidence/mcp. Calls to our own miners are labelled self calls.`,
+      consumption: `Own team use only, disclosed: paid Telegraph MCP requests on 29 and 30 December (UTC) with receipts in ${REPO}/tree/main/evidence/mcp. Calls to our own miners are labelled self calls.`,
       inventory: `One of the Wharfinger team's Miner services, each a different capability, all served from one deployment by one team. Claimed pairs: ${passed.map((i: any) => i.intent_id).join(", ")}. Built or substantially reworked during Part 2. The earlier registration 6202 (wharfinger-port-queue) is not claimed separately. Reuses open source libraries (Next.js, viem) and the named public data source under its own terms. Testnet only; no production revenue. Public showcase consent: yes, the team agrees to this entry and the project being showcased publicly.`,
     },
   };
