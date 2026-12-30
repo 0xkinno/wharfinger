@@ -16,7 +16,8 @@ lines are labelled `self call` and are not a claim of outside demand.
 [`self-calls-2026-12-30.jsonl`](self-calls-2026-12-30.jsonl) records calls to Wharfinger's own miners through the same server, all **self calls**.
 Four miners answered three different inputs each: `port-queue`, `cve-cvss`, `grammar` and `encyclopedia`. Most other attempts came back
 `503, could not route this question now`, with nothing charged; our server logged no request for the ones we checked. Some failed for
-reasons on the request side (a missing `intent` or a missing parameter). All of these are kept in the file.
+reasons on the request side (a missing `intent` or a missing parameter). A second round from 11:00 UTC for the other 38 miners got no
+answers. All of these are kept in the file.
 
 ```bash
 MINER_PRIVATE_KEY=0x... node scripts/mcp-self-use.mjs questions.json
