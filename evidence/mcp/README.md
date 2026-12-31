@@ -29,6 +29,11 @@ MINER_PRIVATE_KEY=0x... node scripts/mcp-self-use.mjs questions.json
 again answered three inputs each, so each of the four has answered calls on two UTC dates. These are **self calls** too.
 A retry for the other 38 miners the same day got no answers.
 
+## Claude Code, Rotterdam
+
+[`claude-code-rotterdam.md`](claude-code-rotterdam.md): a second Claude Code session on 31 December, four self calls for a demurrage note.
+Three were answered (one of those, the grammar check, missed an obvious error) and one would not route.
+
 ## Run it again
 
 ```bash
