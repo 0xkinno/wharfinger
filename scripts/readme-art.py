@@ -63,11 +63,11 @@ def banner():
             f'<circle cx="20" cy="9" r="2.4" fill="{BRASS}"/></g>')
     chips = ""
     x = 64
-    for label, colour in [("41 MINER SERVICES APPROVED", OK), ("15 MISSIONS", BRASS), ("TESTNET ONLY", SIGNAL)]:
+    for label, colour in [("44 MINER SERVICES APPROVED", OK), ("16 MISSIONS", BRASS), ("TESTNET ONLY", SIGNAL)]:
         w = len(label) * 8.4 + 40
         chips += f'<rect x="{x}" y="254" width="{w}" height="32" rx="16" fill="#fff" stroke="{HAIR}"/><circle cx="{x+16}" cy="270" r="4" fill="{colour}"/>' + text(label, x + 28, 275, 13, INK, MONO)
         x += w + 12
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="Wharfinger, Season II Part 2: 41 approved Miner services across 15 missions">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="Wharfinger, Season II Part 2: 44 approved Miner services across 16 missions">'
             f'<defs><clipPath id="c"><rect width="1200" height="380" rx="24"/></clipPath></defs><g clip-path="url(#c)"><rect width="1200" height="380" fill="{PAPER}"/>'
             f'<circle cx="910" cy="150" r="190" fill="{BRASS}" opacity="0.10"/><circle cx="910" cy="150" r="112" fill="{BRASS}" opacity="0.12"/>'
             + mark + text("WHARFINGER", 122, 73, 19, INK, SANS, 0.18)

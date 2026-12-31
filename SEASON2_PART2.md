@@ -1,6 +1,6 @@
 # Season II Part 2: every Miner service and its validation
 
-Read from the Telegraph testnet node on 31 December 2026 21:33 UTC by `scripts/season-table.py`. **41 services have at least one approved Miner-Intent pair**, out of 60 registered.
+Read from the Telegraph testnet node on 31 December 2026 22:27 UTC by `scripts/season-table.py`. **44 services have at least one approved Miner-Intent pair**, out of 60 registered.
 A pair that is rejected or inconclusive is not claimed in any entry.
 
 Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/m/<service>` and described by `apps/web/public/miner/p2/wharfinger-<service>.yaml`.
@@ -9,7 +9,7 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 
 | Service | Registration | Intent | Graded answers passed | State |
 |---|---|---|---|---|
-| `asset-fundamentals` | 7451 | `FINANCIAL_DATA_GENERAL` | not graded | inconclusive |
+| `asset-fundamentals` | 7451 | `FINANCIAL_DATA_GENERAL` | not graded | queued |
 
 ## Autonomous systems
 
@@ -24,9 +24,9 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 | `ip-locator` | 7471 | `IP_GEOLOCATION_GENERAL` | 3 of 5 | approved |
 | `page-extract` | 7620 | `CONTENT_EXTRACTION_GENERAL` | 5 of 5 | approved |
 | `tls-verify` | 7465 | `SSL_VERIFICATION_CERT` | 1 of 1 | approved |
-| `header-audit` | 7469 | `SECURITY_REVIEW_GENERAL` | not graded | inconclusive |
+| `header-audit` | 7469 | `SECURITY_REVIEW_GENERAL` | not graded | queued |
 | `ip-reputation` | 7615 | `THREAT_IP_REPUTATION_GENERAL` | 0 of 5 | rejected |
-| `port-exposure` | 7617 | `PORT_SCAN_AUDIT_GENERAL` | 0 of 3 | rejected |
+| `port-exposure` | 7617 | `PORT_SCAN_AUDIT_GENERAL` | not graded | queued |
 
 ## Business commerce
 
@@ -36,7 +36,7 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 | `currency-convert` | 7448 | `CURRENCY_EXCHANGE_CONVERT` | 2 of 2 | approved |
 | `lei-registry` | 7479 | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | 4 of 5 | approved |
 | `mail-auth` | 7467 | `EMAIL_SECURITY_GENERAL` | 3 of 5 | approved |
-| `vat-check` | 7480 | `VENDOR_VERIFY_GENERAL` | not graded | inconclusive |
+| `vat-check` | 7480 | `VENDOR_VERIFY_GENERAL` | not graded | queued |
 
 ## Commodities
 
@@ -45,13 +45,13 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 | `delay-risk` | 7622 | `SHIPMENT_DELAY_RISK_GENERAL` | 3 of 3 | approved |
 | `port-congestion` | 7600 | `LIVE_PORT_CONGESTION_GENERAL` | 4 of 4 | approved |
 | `storm-watch` | 7475 | `STORM_ALERT_GENERAL` | 3 of 4 | approved |
-| `vessel-position` | 7624 | `VESSEL_TELEMETRY_VERIFY_GENERAL` | not graded | inconclusive |
+| `vessel-position` | 7624 | `VESSEL_TELEMETRY_VERIFY_GENERAL` | not graded | queued |
 
 ## Conflict intelligence
 
 | Service | Registration | Intent | Graded answers passed | State |
 |---|---|---|---|---|
-| `market-outcome` | 7621 | `EVENT_OUTCOME_RESOLUTION_GENERAL` | 1 of 5 | rejected |
+| `market-outcome` | 7621 | `EVENT_OUTCOME_RESOLUTION_GENERAL` | 3 of 5 | approved |
 
 ## Consumer automation
 
@@ -66,8 +66,8 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 |---|---|---|---|---|
 | `url-guard` | 7468 | `URL_SCAN_VERDICT` | 1 of 1 | approved |
 | `url-guard` | 7468 | `URL_SAFE_GENERAL` | 2 of 3 | approved |
-| `domain-age` | 7632 | `FRAUD_RISK_GENERAL` | not graded | inconclusive |
-| `match-score` | 7610 | `SPORTS_SCORE_GENERAL` | 0 of 5 | rejected |
+| `domain-age` | 7632 | `FRAUD_RISK_GENERAL` | not graded | queued |
+| `match-score` | 7610 | `SPORTS_SCORE_GENERAL` | 2 of 5 | rejected |
 
 ## Exchange
 
@@ -81,14 +81,14 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 | Service | Registration | Intent | Graded answers passed | State |
 |---|---|---|---|---|
 | `biomed-research` | 7629 | `RESEARCH_QUERY_GENERAL` | 4 of 5 | approved |
-| `air-watch` | 7476 | `AIR_QUALITY_INDEX_GENERAL` | 1 of 5 | rejected |
+| `air-watch` | 7476 | `AIR_QUALITY_INDEX_GENERAL` | 2 of 5 | rejected |
 
 ## Institutional markets
 
 | Service | Registration | Intent | Graded answers passed | State |
 |---|---|---|---|---|
 | `unemployment` | 7450 | `MACRO_ECONOMIC_INDICATOR_GENERAL` | 4 of 4 | approved |
-| `policy-rates` | 7449 | `LOAN_INTEREST_RATE_QUOTE_GENERAL` | not graded | inconclusive |
+| `policy-rates` | 7449 | `LOAN_INTEREST_RATE_QUOTE_GENERAL` | not graded | queued |
 
 ## Legal
 
@@ -120,7 +120,7 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 |---|---|---|---|---|
 | `forecast-window` | 7473 | `WEATHER_FORECAST_GENERAL` | 3 of 5 | approved |
 | `weather-record` | 7474 | `WEATHER_FORECAST_VERIFY_GENERAL` | 3 of 3 | approved |
-| `sensor-reading` | 7625 | `SENSOR_TELEMETRY_VERIFY_GENERAL` | 0 of 3 | rejected |
+| `sensor-reading` | 7625 | `SENSOR_TELEMETRY_VERIFY_GENERAL` | not graded | queued |
 
 ## Science engineering
 
@@ -141,15 +141,15 @@ Each service is served at `https://wharfinger-kinnoskis-projects.vercel.app/api/
 | Service | Registration | Intent | Graded answers passed | State |
 |---|---|---|---|---|
 | `defi-yields` | 7453 | `CRYPTO_YIELD_RATE_GENERAL` | 3 of 4 | approved |
+| `dex-liquidity` | 7454 | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | 3 of 3 | approved |
 | `gas-oracle` | 7457 | `GAS_PRICE_GENERAL` | 3 of 5 | approved |
 | `historic-balance` | 7461 | `ONCHAIN_METRIC_VERIFY_GENERAL` | 4 of 4 | approved |
 | `holder-count` | 7613 | `TOKEN_HOLDER_COUNT_GENERAL` | 2 of 3 | approved |
 | `token-supply` | 7458 | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | 4 of 5 | approved |
+| `transfer-proof` | 7626 | `CRYPTO_TRANSFER_VERIFY_GENERAL` | 4 of 4 | approved |
 | `tx-inspector` | 7460 | `ONCHAIN_TX_LOOKUP_GENERAL` | 2 of 3 | approved |
 | `wallet-balance` | 7459 | `WALLET_BALANCE_CHECK_GENERAL` | 4 of 5 | approved |
-| `chain-presence` | 7631 | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | 0 of 3 | rejected |
-| `contract-check` | 7627 | `SMART_CONTRACT_AUDIT_GENERAL` | not graded | inconclusive |
-| `defi-tvl` | 7452 | `TVL_LOOKUP_GENERAL` | 2 of 5 | rejected |
-| `dex-liquidity` | 7454 | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | not graded | inconclusive |
-| `transfer-proof` | 7626 | `CRYPTO_TRANSFER_VERIFY_GENERAL` | 1 of 4 | rejected |
-| `tx-risk` | 7614 | `TRANSACTION_RISK_GENERAL` | not graded | inconclusive |
+| `chain-presence` | 7631 | `CROSS_CHAIN_STATE_VERIFY_GENERAL` | not graded | queued |
+| `contract-check` | 7627 | `SMART_CONTRACT_AUDIT_GENERAL` | not graded | queued |
+| `defi-tvl` | 7452 | `TVL_LOOKUP_GENERAL` | 0 of 5 | rejected |
+| `tx-risk` | 7614 | `TRANSACTION_RISK_GENERAL` | not graded | queued |

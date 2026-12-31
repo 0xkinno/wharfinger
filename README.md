@@ -31,7 +31,7 @@ owner recomputes every line without trusting us.
 
 ## Season II Part 2
 
-<p align="center"><img src="apps/web/public/readme/season2-banner.svg" width="100%" alt="Wharfinger, Season II Part 2: 41 approved Miner services across 15 missions"></p>
+<p align="center"><img src="apps/web/public/readme/season2-banner.svg" width="100%" alt="Wharfinger, Season II Part 2: 44 approved Miner services across 16 missions"></p>
 
 Part 1 built a buyer that refuses bad answers. Part 2 turns the same discipline around and **supplies** the network: keyless,
 single-capability Miner services that read a public source at the moment they are asked, say where the answer came from, and say so
@@ -39,8 +39,8 @@ plainly when the source cannot answer.
 
 | | |
 |---|---|
-| Miner services approved by the node | **41**, across **15 missions** |
-| Services registered | 60, from one testnet wallet. 19 without an approved pair were resubmitted on 31 December 2026 and are not claimed until graded |
+| Miner services approved by the node | **44**, across **16 missions** |
+| Services registered | 60, from one testnet wallet. Those without an approved pair were resubmitted on 31 December 2026 and are not claimed until the node approves them |
 | Per-service evidence | [`SEASON2_PART2.md`](SEASON2_PART2.md): registration id, intent, graded answers passed and state, read from the node |
 | Try any of them | [/miners](https://wharfinger-kinnoskis-projects.vercel.app/miners), or `GET /api/m/<service>?<parameters>` |
 | MCP use | [`evidence/mcp/`](evidence/mcp/README.md): Claude Code and the official Telegraph server, with receipts and failures |
@@ -65,7 +65,8 @@ flowchart LR
 |---|---|
 | Commodities and shipping | `port-congestion`, `delay-risk`, `storm-watch`, `sdn-screen`, `filing-monitor`, `power-price` |
 | Markets and money | `crypto-spot`, `fx-reference`, `currency-convert`, `unemployment`, `btc-hashprice` |
-| Chains | gas price, `wallet-balance`, `tx-inspector`, `historic-balance`, `token-supply`, `holder-count`, `validator-balance`, `defi-yields` |
+| Chains | gas price, `wallet-balance`, `tx-inspector`, `historic-balance`, `token-supply`, `holder-count`, `validator-balance`, `defi-yields`, `dex-liquidity`, `transfer-proof` |
+| Event resolution | `market-outcome` |
 | Security and infrastructure | `cve-cvss`, `exploit-triage`, `tls-verify`, `dns-records`, `mail-auth`, `url-guard`, `endpoint-health`, `ip-locator`, `file-hash`, `page-extract` |
 | Weather, travel, routes | `temperature-now`, `forecast-window`, `weather-record`, `road-eta`, `travel-status` |
 | Language and research | `translate`, `grammar`, `encyclopedia`, `paper-search`, `biomed-research` |
@@ -95,7 +96,7 @@ Recorded from the live service on 31 December 2026. Values move with their sourc
 - **Coverage:** where a source is partial, the answer says so. Sanctions screening is OFAC SDN only; road times ignore live traffic;
   outside Finland, port congestion is traffic pressure from IMF PortWatch and not an anchorage count.
 - **Demand:** every paid call recorded here came from our own wallet. No independent consumer is claimed.
-- **Quality:** validation is per question set and can change. The 10 rejected pairs are listed beside the approved ones.
+- **Quality:** validation is per question set and can change. Rejected and still queued pairs are listed beside the approved ones.
 
 ### Contribution inventory
 
