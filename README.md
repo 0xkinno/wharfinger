@@ -44,7 +44,8 @@ plainly when the source cannot answer.
 | Per-service evidence | [`SEASON2_PART2.md`](SEASON2_PART2.md): registration id, intent, graded answers passed and state, read from the node |
 | Try any of them | [/miners](https://wharfinger-kinnoskis-projects.vercel.app/miners), or `GET /api/m/<service>?<parameters>` |
 | MCP use | [`evidence/mcp/`](evidence/mcp/README.md): Claude Code and the official Telegraph server, with receipts and failures |
-| Track entered | Miners / Providers |
+| Track entered | Miners / Providers, and Smart Contract Security |
+| Smart Contract Security | One finding filed through GitHub private vulnerability reporting against `contracts/evm/**` at `season2-part2-fix2`, reproduced with a Foundry test and against a local fork of the live Sepolia diamond. Details stay private with the maintainers until they resolve it, per the challenge's disclosure rule. |
 
 ```mermaid
 flowchart LR
