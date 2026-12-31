@@ -9,7 +9,8 @@
   <a href="https://youtu.be/gsbLN-knHGU">Demo film (2:50)</a> ·
   <a href="https://wharfinger-kinnoskis-projects.vercel.app/judge">60 second judge path</a> ·
   <a href="TUTORIAL.md">20 line tutorial</a> ·
-  <a href="PLATFORM_PROBE.md">What the network got wrong</a>
+  <a href="PLATFORM_PROBE.md">What the network got wrong</a> ·
+  <a href="#season-ii-part-2">Season II Part 2</a>
 </p>
 
 <p align="center">
@@ -27,6 +28,85 @@ the ship was, how long the queue was, whether the loaders stopped for snow. Each
 owner recomputes every line without trusting us.
 
 > *Wharfinger: the harbour officer who keeps the record of when ships arrive, berth and sail.* Pronounced WOR-fin-jer.
+
+## Season II Part 2
+
+<p align="center"><img src="apps/web/public/readme/season2-banner.svg" width="100%" alt="Wharfinger, Season II Part 2: 41 approved Miner services across 15 missions"></p>
+
+Part 1 built a buyer that refuses bad answers. Part 2 turns the same discipline around and **supplies** the network: keyless,
+single-capability Miner services that read a public source at the moment they are asked, say where the answer came from, and say so
+plainly when the source cannot answer.
+
+| | |
+|---|---|
+| Miner services approved by the node | **41**, across **15 missions** |
+| Services registered | 60, from one testnet wallet. 19 without an approved pair were resubmitted on 31 December 2026 and are not claimed until graded |
+| Per-service evidence | [`SEASON2_PART2.md`](SEASON2_PART2.md): registration id, intent, graded answers passed and state, read from the node |
+| Try any of them | [/miners](https://wharfinger-kinnoskis-projects.vercel.app/miners), or `GET /api/m/<service>?<parameters>` |
+| MCP use | [`evidence/mcp/`](evidence/mcp/README.md): Claude Code and the official Telegraph server, with receipts and failures |
+| Track entered | Miners / Providers |
+
+```mermaid
+flowchart LR
+  Q([An agent asks<br/>a question]) --> N[Telegraph node<br/>routes and charges]
+  N -->|GET /api/m/service| M[Wharfinger service]
+  M -->|read now| S[(Public source<br/>NVD, OFAC, CAISO,<br/>Digitraffic, RDAP ...)]
+  M --> A{Can the source<br/>answer?}
+  A -->|yes| Y[One-sentence answer<br/>+ fields + source + time]
+  A -->|no| X[found: false<br/>with the reason]
+  A -->|source down| E[502, not billed]
+  Y --> N
+  X --> N
+```
+
+### What is served
+
+| Area | Services |
+|---|---|
+| Commodities and shipping | `port-congestion`, `delay-risk`, `storm-watch`, `sdn-screen`, `filing-monitor`, `power-price` |
+| Markets and money | `crypto-spot`, `fx-reference`, `currency-convert`, `unemployment`, `btc-hashprice` |
+| Chains | gas price, `wallet-balance`, `tx-inspector`, `historic-balance`, `token-supply`, `holder-count`, `validator-balance`, `defi-yields` |
+| Security and infrastructure | `cve-cvss`, `exploit-triage`, `tls-verify`, `dns-records`, `mail-auth`, `url-guard`, `endpoint-health`, `ip-locator`, `file-hash`, `page-extract` |
+| Weather, travel, routes | `temperature-now`, `forecast-window`, `weather-record`, `road-eta`, `travel-status` |
+| Language and research | `translate`, `grammar`, `encyclopedia`, `paper-search`, `biomed-research` |
+| Business records | `lei-registry`, `company-profile` |
+
+### Representative inputs, results and error cases
+
+Recorded from the live service on 31 December 2026. Values move with their sources.
+
+| Input | Answer returned |
+|---|---|
+| `cve-cvss?cve_id=CVE-2021-44228` | CVSS 10, critical, scored by NVD |
+| `port-congestion?port=Kotka` | 0 ships waiting at anchor, 8 at berth, congestion low (Fintraffic Digitraffic) |
+| `delay-risk?shipment=Shanghai to Rotterdam` | low, 25%, labelled a heuristic estimate, with the weather and traffic factors behind it |
+| `sdn-screen?name=Rosoboronexport` | match on the OFAC SDN list; scope stated as US OFAC SDN only |
+| `filing-monitor?entity=Maersk&period=last 12 months` | 6 Federal Register documents, newest first |
+| `power-price?node_or_zone=NP15` | CAISO day-ahead price, 49.36 USD per MWh for the stated hour |
+| **Error:** `tls-verify?host=expired.badssl.com` | not valid, `CERT_HAS_EXPIRED`, with the certificate dates |
+| **Error:** `port-congestion?port=Atlantis` | `found: false`, "No port called Atlantis was found" |
+
+### Cost and limits
+
+- **Price:** each service is registered at 0.01 test USDC per answer.
+- **Rate and caching:** descriptors declare 2 requests per second and a 60 second cache.
+- **Availability:** one Vercel deployment serves every service, so they share one point of failure. No long uptime history is claimed.
+  The host's default protection can answer a burst from one address with a browser challenge, which a program cannot solve.
+- **Coverage:** where a source is partial, the answer says so. Sanctions screening is OFAC SDN only; road times ignore live traffic;
+  outside Finland, port congestion is traffic pressure from IMF PortWatch and not an anchorage count.
+- **Demand:** every paid call recorded here came from our own wallet. No independent consumer is claimed.
+- **Quality:** validation is per question set and can change. The 10 rejected pairs are listed beside the approved ones.
+
+### Contribution inventory
+
+| Contribution | Where |
+|---|---|
+| Miner services and the shared kit | `packages/miners/src/` |
+| Descriptors, hashes, registrations | `apps/web/public/miner/p2/` |
+| Registration, validation table, entry filing | `scripts/miners-register.mjs`, `scripts/season-table.py`, `scripts/hackathon-submit.ts` |
+| MCP evidence | `scripts/mcp-evidence.mjs`, `scripts/mcp-self-use.mjs`, `evidence/mcp/` |
+
+The team consents to this project being showcased publicly.
 
 ## Claims you can check today
 
@@ -121,9 +201,8 @@ pnpm install && pnpm verify examples/statement.sample.json   # offline, no keys
 
 ## The miners
 
-Wharfinger also supplies the network. 59 single-capability providers (markets, chains, security, weather, travel, language, research, records), each reading a public
-keyless source when asked, can be tried at [/miners](https://wharfinger-kinnoskis-projects.vercel.app/miners). Details, limits and the
-disqualification of the first port miner are in [`MINER.md`](MINER.md).
+The suite is described under [Season II Part 2](#season-ii-part-2). The first port miner, its disqualification and what was changed are
+told in [`MINER.md`](MINER.md).
 
 ## Why Telegraph
 
@@ -143,7 +222,7 @@ Every call, with file and line, is in `SDK_SURFACE.md`; a test fails if a line d
 | Move an hour without a receipt bought while it happened | `packages/laytime`, 10,000-run property tests |
 | Trust a miner: stale, wrong place, wrong ship, empty, out of range, disagreeing | `packages/evidence` |
 | Count our own miner toward corroboration | `packages/evidence`, `packages/statement` |
-| Let a model set a number | no model is called anywhere |
+| Let a model set a number | rules and code decide every figure; the one model used only writes the `/settle` memos |
 | Retry a refused payment with another key | `packages/watch` |
 
 ## Live, substituted, designed
@@ -218,4 +297,4 @@ Industry figures come from vendors that sell demurrage software.
 
 `MOMENT` · `DISCOVERY` · `THESIS` · `RISK` · `MISSION_FIT` · `SPONSOR_INTEL` · `PLATFORM_PROBE` · `FINDINGS` · `FRICTION_REPORT` ·
 `SDK_SURFACE` · `DESIGN` · `JUDGE` · `TUTORIAL` · `GROWTH` · `SUBMISSION_TELEGRAPH` · `SECURITY` · `MAINNET` · `RUNBOOK` · `DEPLOY` ·
-`DISCLOSURES` · `RULES_EXTRACT` · `LANE_MAP` · `JUDGE_TASTE` · `PROGRESS`. MIT licence.
+`DISCLOSURES` · `SEASON2_PART2` · `MINER` · `EVALUATOR` · `RULES_EXTRACT` · `LANE_MAP` · `JUDGE_TASTE` · `PROGRESS`. MIT licence.

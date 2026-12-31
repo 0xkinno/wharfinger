@@ -18,6 +18,8 @@ Each service answers one capability no other service in the suite answers. A ser
 example) is still one service. An input the source cannot answer returns `found: false` with the reason. A source failure returns 502.
 Web probes go only to public addresses.
 
+Validation results for every service are in [`SEASON2_PART2.md`](SEASON2_PART2.md), regenerated with `python3 scripts/season-table.py`.
+
 ## The port miner
 
 | | |
