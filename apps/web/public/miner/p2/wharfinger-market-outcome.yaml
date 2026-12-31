@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["event"],"properties":{"event":{"type":"string","description":"The event or question to resolve"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"event":{"type":"string"},"outcome":{"type":"string"},"resolved_yes":{"type":"boolean"},"winner":{"type":"string"},"resolved_at":{"type":"string"},"sources":{"type":"array"},"source":{"type":"string"}}}
 intent_mapping: {"EVENT_OUTCOME_RESOLUTION_GENERAL":{"endpoint":"/market-outcome","input":{"event":{"from":"event","how":"The event or question to resolve"}},"output":{"event":{"path":"event"},"outcome":{"path":"outcome"},"resolved_yes":{"path":"resolved_yes"},"winner":{"path":"winner"},"resolved_at":{"path":"resolved_at"},"sources":{"path":"sources"},"answer":{"path":"answer"}}}}
+# Resubmitted for validation on 31 December 2026.

@@ -42,3 +42,4 @@ semantics:
 input_schema: {"type":"object","required":["pair"],"properties":{"pair":{"type":"string","description":"Sell/buy pair, e.g. ETH/USDC"},"amount":{"type":"string","description":"How much of the first token to sell, default 1"},"chain":{"type":"string","description":"ethereum (default) or solana"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"pair":{"type":"string"},"amount_in":{"type":"number"},"amount_out":{"type":"number"},"amount_out_whole":{"type":"number"},"price":{"type":"number"},"route":{"type":"string"},"chain":{"type":"string"},"as_of":{"type":"string"},"venues_compared":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"OPTIMAL_EXECUTION_ROUTE_GENERAL":{"endpoint":"/swap-quote","input":{"pair":{"from":"pair","how":"Sell/buy pair, e.g. ETH/USDC"}},"output":{"amount_out":{"path":"amount_out"},"answer":{"path":"answer"}}}}
+# Resubmitted for validation on 31 December 2026.

@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["ip"],"properties":{"ip":{"type":"string","description":"IPv4 address or host name"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"ip":{"type":"string"},"malicious":{"type":"boolean"},"risk_level":{"type":"string"},"tor_exit":{"type":"boolean"},"attack_reports":{"type":"number"},"spam_reports":{"type":"number"},"owner":{"type":"string"},"signals":{"type":"array"},"source":{"type":"string"}}}
 intent_mapping: {"THREAT_IP_REPUTATION_GENERAL":{"endpoint":"/ip-reputation","input":{"ip":{"how":"IPv4 address or host name"}},"output":{"answer":{"path":"answer"},"ip":{"path":"ip"},"malicious":{"path":"malicious"},"risk_level":{"path":"risk_level"}}}}
+# Resubmitted for validation on 31 December 2026.

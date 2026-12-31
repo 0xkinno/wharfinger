@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["target"],"properties":{"target":{"type":"string","description":"Host name or IPv4 address"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"target":{"type":"string"},"ip":{"type":"string"},"open_ports":{"type":"array"},"open_port_count":{"type":"number"},"risk_level":{"type":"string"},"software":{"type":"array"},"vulnerabilities":{"type":"array"},"source":{"type":"string"}}}
 intent_mapping: {"PORT_SCAN_AUDIT_GENERAL":{"endpoint":"/port-exposure","input":{"target":{"how":"Host name or IPv4 address"}},"output":{"answer":{"path":"answer"},"target":{"path":"target"},"ip":{"path":"ip"},"open_ports":{"path":"open_ports"}}}}
+# Resubmitted for validation on 31 December 2026.

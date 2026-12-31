@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["target"],"properties":{"target":{"type":"string","description":"Domain, URL or email address"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"domain":{"type":"string"},"risk_level":{"type":"string"},"risk_score":{"type":"number"},"signals":{"type":"array"},"registered_on":{"type":"string"},"age_days":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"FRAUD_RISK_GENERAL":{"endpoint":"/domain-age","input":{"target":{"how":"Domain, URL or email address"}},"output":{"risk_level":{"path":"risk_level"},"risk_score":{"path":"risk_score"},"signals":{"path":"signals"},"answer":{"path":"answer"}}}}
+# Resubmitted for validation on 31 December 2026.

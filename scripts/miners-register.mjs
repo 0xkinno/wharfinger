@@ -48,7 +48,10 @@ if (process.argv.includes("--update")) {
   for (const m of manifest.filter((m) => done[m.slug] && (!only || only.includes(m.slug)))) {
     const reg = await (await fetch(`${NODE}/engine/validator/v1/miners/${m.slug}`)).json().catch(() => null);
     const r = reg?.miner;
-    if (!r || r.ActivationStatus !== "rejected") { console.log(`keep ${m.slug}: ${r?.ActivationStatus ?? "not processed yet"}`); continue; }
+    // --unapproved also re-submits active registrations that have no approved intent (validation was inconclusive).
+    const check = r && r.ActivationStatus === "active" && process.argv.includes("--unapproved") ? await (await fetch(`${NODE}/api/miners/${r.RegistrationID}/validation`)).json().catch(() => null) : null;
+    const unapproved = Boolean(check?.intents?.length) && check.intents.every((i) => i.state !== "approved");
+    if (!r || (r.ActivationStatus !== "rejected" && !unapproved)) { console.log(`keep ${m.slug}: ${r?.ActivationStatus ?? "not processed yet"}`); continue; }
     const served = Buffer.from(await (await fetch(m.yaml_url, { cache: "no-store" })).arrayBuffer());
     if ("0x" + createHash("sha256").update(served).digest("hex") !== m.yaml_hash) throw new Error(`${m.slug}: deploy first`);
     if (r.YamlHash.replace(/^0x/, "") === m.yaml_hash.slice(2)) { console.log(`keep ${m.slug}: rejected with this same YAML`); continue; }

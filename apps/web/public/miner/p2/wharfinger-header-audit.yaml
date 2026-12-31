@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["target"],"properties":{"target":{"type":"string","description":"Host or URL to review"}}}
 output_schema: {"type":"object","properties":{"target":{"type":"string"},"verdict":{"type":"string"},"vulnerability_count":{"type":"number"},"issues":{"type":"array"},"summary":{"type":"string"},"checked_at":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"SECURITY_REVIEW_GENERAL":{"endpoint":"/header-audit","input":{"target":{"from":"target","how":"Host or URL to review"}},"output":{"verdict":{"path":"verdict"},"vulnerability_count":{"path":"vulnerability_count"},"issues":{"path":"issues"},"summary":{"path":"summary"}}}}
+# Resubmitted for validation on 31 December 2026.

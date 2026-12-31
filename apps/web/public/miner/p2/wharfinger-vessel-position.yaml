@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["vessel"],"properties":{"vessel":{"type":"string","description":"Vessel name, MMSI or IMO"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"vessel":{"type":"string"},"speed_knots":{"type":"number"},"latitude":{"type":"number"},"longitude":{"type":"number"},"course_deg":{"type":"number"},"observed_at":{"type":"string"},"mmsi":{"type":"number"},"imo":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"VESSEL_TELEMETRY_VERIFY_GENERAL":{"endpoint":"/vessel-position","input":{"vessel":{"from":"vessel","how":"Vessel name, MMSI or IMO"}},"output":{"vessel":{"path":"vessel"},"speed_knots":{"path":"speed_knots"},"latitude":{"path":"latitude"},"longitude":{"path":"longitude"},"course_deg":{"path":"course_deg"},"observed_at":{"path":"observed_at"},"answer":{"path":"answer"}}}}
+# Resubmitted for validation on 31 December 2026.

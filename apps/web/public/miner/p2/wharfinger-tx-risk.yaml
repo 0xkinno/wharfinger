@@ -38,3 +38,4 @@ semantics:
 input_schema: {"type":"object","required":["transaction"],"properties":{"transaction":{"type":"string","description":"Transaction hash"},"chain":{"type":"string","description":"Chain name, default ethereum"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"risk_level":{"type":"string"},"risk_score":{"type":"number"},"signals":{"type":"array"},"summary":{"type":"string"},"chain":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"TRANSACTION_RISK_GENERAL":{"endpoint":"/tx-risk","input":{"transaction":{"from":"transaction","how":"Transaction hash"}},"output":{"risk_level":{"path":"risk_level"},"risk_score":{"path":"risk_score"},"signals":{"path":"signals"},"summary":{"path":"summary"},"answer":{"path":"answer"}}}}
+# Resubmitted for validation on 31 December 2026.

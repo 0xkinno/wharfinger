@@ -38,3 +38,4 @@ semantics:
 input_schema: {"type":"object","required":["address"],"properties":{"address":{"type":"string","description":"Contract address"},"chain":{"type":"string","description":"Chain name, default ethereum"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"address":{"type":"string"},"chain":{"type":"string"},"risk_level":{"type":"string"},"verified_source":{"type":"boolean"},"upgradeable":{"type":"boolean"},"findings":{"type":"array"},"code_bytes":{"type":"number"},"source":{"type":"string"}}}
 intent_mapping: {"SMART_CONTRACT_AUDIT_GENERAL":{"endpoint":"/contract-check","input":{"address":{"how":"Contract address"}},"output":{"answer":{"path":"answer"},"address":{"path":"address"},"chain":{"path":"chain"},"risk_level":{"path":"risk_level"}}}}
+# Resubmitted for validation on 31 December 2026.

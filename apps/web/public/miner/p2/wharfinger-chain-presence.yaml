@@ -38,3 +38,4 @@ semantics:
 input_schema: {"type":"object","required":["reference"],"properties":{"reference":{"type":"string","description":"Address or transaction hash"},"chains":{"type":"string","description":"Chains to check, comma separated"}}}
 output_schema: {"type":"object","properties":{"answer":{"type":"string"},"address":{"type":"string"},"status":{"type":"string"},"chains":{"type":"array"},"consistent":{"type":"boolean"},"summary":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"CROSS_CHAIN_STATE_VERIFY_GENERAL":{"endpoint":"/chain-presence","input":{"reference":{"from":"reference","how":"Address or transaction hash"},"chains":{"from":"chains","how":"Chains to check, comma separated"}},"output":{"address":{"path":"address"},"status":{"path":"status"},"chains":{"path":"chains"},"consistent":{"path":"consistent"},"summary":{"path":"summary"},"answer":{"path":"answer"}}}}
+# Resubmitted for validation on 31 December 2026.

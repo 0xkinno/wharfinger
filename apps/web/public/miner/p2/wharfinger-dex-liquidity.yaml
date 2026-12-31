@@ -37,3 +37,4 @@ semantics:
 input_schema: {"type":"object","required":["pool","chain"],"properties":{"pool":{"type":"string","description":"Pool address, or pair such as WETH/USDC"},"chain":{"type":"string","description":"Chain of the pool"}}}
 output_schema: {"type":"object","properties":{"pool":{"type":"string"},"pool_address":{"type":"string"},"chain":{"type":"string"},"dex":{"type":"string"},"liquidity_usd":{"type":"number"},"as_of":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"LIQUIDITY_DEPTH_VERIFY_GENERAL":{"endpoint":"/dex-liquidity","input":{"pool":{"from":"pool","how":"Pool address, or pair such as WETH/USDC"},"chain":{"from":"chain","how":"Chain of the pool"}},"output":{"liquidity_usd":{"path":"liquidity_usd"}}}}
+# Resubmitted for validation on 31 December 2026.

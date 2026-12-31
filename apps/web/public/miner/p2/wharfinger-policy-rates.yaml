@@ -33,3 +33,4 @@ semantics:
 input_schema: {"type":"object","required":["rate"],"properties":{"rate":{"type":"string","description":"Which published rate, e.g. SOFR, EFFR, federal funds target"}}}
 output_schema: {"type":"object","properties":{"rate":{"type":"string"},"rate_pct":{"type":"number"},"effective_date":{"type":"string"},"source":{"type":"string"}}}
 intent_mapping: {"LOAN_INTEREST_RATE_QUOTE_GENERAL":{"endpoint":"/policy-rates","input":{"rate":{"from":"rate","how":"Which published rate, e.g. SOFR, EFFR, federal funds target"}},"output":{"rate_pct":{"path":"rate_pct"}}}}
+# Resubmitted for validation on 31 December 2026.
