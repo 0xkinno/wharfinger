@@ -27,6 +27,7 @@ MINER_PRIVATE_KEY=0x... node scripts/mcp-self-use.mjs questions.json
 
 [`self-calls-2026-12-31.jsonl`](self-calls-2026-12-31.jsonl): the same four miners (`cve-cvss`, `grammar`, `encyclopedia`, `port-queue`)
 again answered three inputs each, so each of the four has answered calls on two UTC dates. These are **self calls** too.
+A retry for the other 38 miners the same day got no answers.
 
 ## Run it again
 
