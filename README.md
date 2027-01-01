@@ -39,6 +39,7 @@ plainly when the source cannot answer.
 
 | | |
 |---|---|
+| Demo film | [Watch on YouTube (2:44)](https://youtu.be/Fea9bnDcNSA) |
 | Miner services approved by the node | **44**, across **16 missions** |
 | Services registered | 60, from one testnet wallet. Those without an approved pair were resubmitted on 31 December 2026 and are not claimed until the node approves them |
 | Per-service evidence | [`SEASON2_PART2.md`](SEASON2_PART2.md): registration id, intent, graded answers passed and state, read from the node |
